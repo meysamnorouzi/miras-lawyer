@@ -2,11 +2,12 @@ import Link from "next/link";
 import { ArticleAside } from "@/components/article/ArticleAside";
 import { CaseStudy } from "@/components/article/CaseStudy";
 import { MediaBlock } from "@/components/article/MediaBlock";
-import { headingsOf, RichBody } from "@/components/article/RichBody";
+import { headingsOf, InlineCta, RichBody } from "@/components/article/RichBody";
 import { ConsultSection } from "@/components/sections/ConsultSection";
 import { FaqSection } from "@/components/sections/FaqSection";
 import { TeamSection } from "@/components/sections/TeamSection";
 import { Testimonials } from "@/components/sections/Testimonials";
+import { Avatar } from "@/components/ui/Avatar";
 import { Icon } from "@/components/ui/Icon";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { PageHero } from "@/components/ui/PageHero";
@@ -64,7 +65,19 @@ export function ServiceTemplate({
 
       <section className="container-x grid gap-12 py-14 sm:py-20 lg:grid-cols-[1fr_20rem] lg:gap-14">
         <article className="min-w-0">
-          <RichBody body={content.body} />
+          {members[0] && (
+            <Link href={`/team/${members[0].slug}`} className="mb-8 flex w-fit items-center gap-3 rounded-full bg-white py-1.5 ps-1.5 pe-5 text-sm shadow-soft transition hover:shadow-lift">
+              <span className="size-9 overflow-hidden rounded-full">
+                <Avatar member={members[0]} sizes="36px" className="text-[0.6rem] [&_span]:text-xs" />
+              </span>
+              <span className="leading-5">
+                <span className="block text-xs text-navy-900/50">بررسی و تأیید محتوا</span>
+                <span className="font-bold">{members[0].name}</span>
+              </span>
+              <Icon name="check-circle" className="size-4 text-sea-500" />
+            </Link>
+          )}
+          <RichBody body={content.body} cta={<InlineCta topic={content.title} />} />
         </article>
         <ArticleAside toc={headingsOf(content.body)} related={related} relatedTitle={child ? "موضوعات مرتبط" : `موضوعات ${category.title}`} />
       </section>

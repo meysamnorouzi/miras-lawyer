@@ -8,9 +8,9 @@ export function Testimonials({ compact = false }: { compact?: boolean }) {
     <section className={compact ? "py-16" : "section bg-white"}>
       <div className="container-x">
         <SectionHeading align={compact ? "start" : "center"} eyebrow="نظرات موکلین" title="آنچه موکلین ما می‌گویند" />
-        <ul className="mt-10 -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0">
+        <ul className="rail mt-10 sm:grid-cols-3 sm:gap-4">
           {testimonials.map((t, i) => (
-            <li key={t.name} className="reveal w-[85%] shrink-0 snap-center sm:w-auto" style={stagger(i)}>
+            <li key={t.name} className="reveal" style={stagger(i)}>
               <figure className="card card-hover flex h-full flex-col p-6 sm:p-7">
                 <div className="flex items-center justify-between">
                   <div className="flex gap-0.5 text-[#E9B44C]">

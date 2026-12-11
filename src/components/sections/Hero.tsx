@@ -87,7 +87,7 @@ export function Hero() {
                 preload
                 quality={80}
                 sizes="(max-width: 640px) 92vw, (max-width: 1024px) 30rem, 42vw"
-                className="mx-auto w-full max-w-[34rem] [mask-image:radial-gradient(ellipse_70%_75%_at_50%_48%,#000_62%,transparent_100%)]"
+                className="mx-auto w-full max-w-[34rem] mix-blend-lighten [mask-image:radial-gradient(ellipse_50%_52%_at_50%_48%,#000_58%,transparent_100%)]"
               />
             </div>
 

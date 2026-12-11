@@ -46,7 +46,7 @@ export function ArticleAside({
       {related.length > 0 && (
         <div className="rounded-3xl bg-white p-6 shadow-soft">
           <p className="font-extrabold">{relatedTitle}</p>
-          <ul className="mt-4 space-y-1">
+          <ul className="mt-4 space-y-1 max-lg:max-h-80 max-lg:overflow-y-auto">
             {related.map((r) => (
               <li key={r.href}>
                 <Link

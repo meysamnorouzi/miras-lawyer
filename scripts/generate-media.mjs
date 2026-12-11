@@ -136,7 +136,7 @@ async function video() {
   const D = 3.2; // seconds per scene
   const X = 0.8; // crossfade
   const fps = 25;
-  const inputs = scenes.flatMap((s) => ["-loop", "1", "-t", String(D + X), "-i", s]);
+  const inputs = scenes.flatMap((s) => ["-i", s]);
   // gentle Ken Burns zoom on every scene, then chained crossfades
   const zoom = scenes
     .map(

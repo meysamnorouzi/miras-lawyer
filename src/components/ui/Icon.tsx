@@ -44,14 +44,14 @@ import {
   Sparkles,
   Star,
   Target,
-  TreeDeciduous,
+  Network,
   Users,
   X,
   type LucideIcon,
 } from "lucide-react";
 
 const icons = {
-  tree: TreeDeciduous,
+  tree: Network,
   certificate: FileBadge,
   layers: Layers,
   gavel: Gavel,

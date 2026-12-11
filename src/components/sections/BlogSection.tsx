@@ -17,7 +17,7 @@ export async function BlogSection({ title = "تازه‌ترین مقالات ح
             همه مقالات <Icon name="arrow" className="size-4" />
           </Link>
         </div>
-        <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="rail mt-12 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
           {posts.map((p, i) => (
             <li key={p.slug} className="reveal" style={stagger(i)}>
               <PostCard post={p} />

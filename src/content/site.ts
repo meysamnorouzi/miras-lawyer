@@ -19,6 +19,7 @@ export const site = {
   mobile: { display: "۰۹۱۲ ۱۲۳ ۴۵۶۷", href: "tel:+989121234567" },
   whatsapp: "https://wa.me/989121234567",
   telegram: "https://t.me/miraslawyer",
+  bale: "https://ble.ir/miraslawyer",
   instagram: "https://instagram.com/miraslawyer",
   linkedin: "https://linkedin.com/company/miraslawyer",
   email: "info@miraslawyer.ir",

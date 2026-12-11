@@ -12,17 +12,20 @@ export function ConsultationForm({
   defaultTopic,
   page,
   dark = false,
+  compact = false,
 }: {
   topics: string[];
   defaultTopic?: string;
   page?: string;
   dark?: boolean;
+  /** one-line callback form: name + phone only */
+  compact?: boolean;
 }) {
   const [state, action, pending] = useActionState(submitConsultation, initial);
 
   if (state.status === "success") {
     return (
-      <div className="flex flex-col items-center justify-center py-10 text-center" role="status">
+      <div className={cn("flex flex-col items-center justify-center text-center", compact ? "py-2" : "py-10")} role="status">
         <svg viewBox="0 0 52 52" className="size-20 text-sea-300" aria-hidden="true">
           <circle cx="26" cy="26" r="24" fill="none" stroke="currentColor" strokeWidth="2" opacity="0.35" />
           <path
@@ -45,6 +48,36 @@ export function ConsultationForm({
 
   const v = state.values ?? {};
   const err = state.errors ?? {};
+
+  if (compact) {
+    return (
+      <form action={action} className="grid gap-3 sm:grid-cols-[1fr_1fr_auto]" noValidate>
+        <input type="hidden" name="page" value={page ?? ""} />
+        <input type="hidden" name="topic" value={defaultTopic ?? ""} />
+        <input type="hidden" name="message" value="درخواست تماس فوری" />
+        <div className="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden="true">
+          <input type="text" name="company" tabIndex={-1} autoComplete="off" />
+        </div>
+        <label className="block">
+          <span className="sr-only">نام</span>
+          <input name="name" required autoComplete="name" defaultValue={v.name} placeholder="نام شما" className="field" aria-invalid={!!err.name} />
+          {err.name && <span className="mt-1 block text-xs text-red-500">{err.name}</span>}
+        </label>
+        <label className="block">
+          <span className="sr-only">شماره تماس</span>
+          <input name="phone" required type="tel" inputMode="tel" autoComplete="tel" dir="ltr" defaultValue={v.phone} placeholder="شماره موبایل" className="field text-start placeholder:text-end" aria-invalid={!!err.phone} />
+          {err.phone && <span className="mt-1 block text-xs text-red-500">{err.phone}</span>}
+        </label>
+        <button type="submit" disabled={pending} className="btn btn-primary min-h-[3.3rem] px-7">
+          {pending ? <span className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white" /> : <Phone aria-hidden="true" className="size-4" />}
+          با من تماس بگیرید
+        </button>
+        {state.status === "error" && !err.name && !err.phone && state.message && (
+          <p role="alert" className="text-sm text-red-500 sm:col-span-3">{state.message}</p>
+        )}
+      </form>
+    );
+  }
 
   return (
     <form action={action} className="grid gap-4 sm:grid-cols-2" noValidate>

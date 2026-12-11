@@ -4,16 +4,18 @@ import { Suspense } from "react";
 import { ArticleAside } from "@/components/article/ArticleAside";
 import { CaseStudy } from "@/components/article/CaseStudy";
 import { MediaBlock } from "@/components/article/MediaBlock";
-import { headingsOf, RichBody } from "@/components/article/RichBody";
+import { headingsOf, InlineCta, RichBody } from "@/components/article/RichBody";
 import { PageSkeleton } from "@/components/article/ServiceTemplate";
 import { ConsultSection } from "@/components/sections/ConsultSection";
 import { FaqSection } from "@/components/sections/FaqSection";
 import { TeamSection } from "@/components/sections/TeamSection";
+import Link from "next/link";
+import { Avatar } from "@/components/ui/Avatar";
 import { Icon } from "@/components/ui/Icon";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { PageHero } from "@/components/ui/PageHero";
 import { site } from "@/content/site";
-import { getPost, getPosts, getPostSlugs, getRelatedMembers } from "@/lib/data";
+import { getPost, getPosts, getPostSlugs, getRelatedMembers, getTeam } from "@/lib/data";
 import { caseStudyFor } from "@/lib/fallback";
 import { decodeParam, formatDate, toFa } from "@/lib/utils";
 
@@ -54,6 +56,7 @@ async function PostView({ params }: Pick<PageProps<"/blog/[slug]">, "params">) {
   if (!post) notFound();
   const [{ posts }, members] = await Promise.all([getPosts(1, 6), getRelatedMembers(post.topics)]);
   const related = posts.filter((p) => p.slug !== post.slug).slice(0, 5);
+  const author = (await getTeam()).find((m) => m.name === post.author);
 
   return (
     <>
@@ -79,7 +82,20 @@ async function PostView({ params }: Pick<PageProps<"/blog/[slug]">, "params">) {
 
       <section className="container-x grid gap-12 py-14 sm:py-20 lg:grid-cols-[1fr_20rem] lg:gap-14">
         <article className="min-w-0">
-          <RichBody body={post.body} />
+          <RichBody body={post.body} cta={<InlineCta topic={post.title} />} />
+          {author && (
+            <Link href={`/team/${author.slug}`} className="group mt-12 flex items-center gap-5 rounded-3xl bg-white p-5 shadow-soft transition hover:shadow-lift sm:p-6">
+              <span className="size-20 shrink-0 overflow-hidden rounded-2xl">
+                <Avatar member={author} sizes="80px" />
+              </span>
+              <span className="min-w-0">
+                <span className="text-xs text-navy-900/50">نویسنده</span>
+                <span className="block text-lg font-extrabold transition group-hover:text-sea-500">{author.name}</span>
+                <span className="block text-sm text-sea-500">{author.role}</span>
+                <span className="mt-1 line-clamp-2 block text-sm leading-7 text-navy-900/60">{author.bio}</span>
+              </span>
+            </Link>
+          )}
           <div className="mt-12 flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-white p-5 shadow-soft">
             <p className="font-bold">این مقاله را با دیگران به اشتراک بگذارید</p>
             <div className="flex gap-2">

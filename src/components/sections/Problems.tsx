@@ -8,7 +8,7 @@ export function Problems() {
     <section className="section">
       <div className="container-x">
         <SectionHeading align="center" eyebrow="مشکلات رایج ارث" title={commonProblems.title} />
-        <ul className="mt-12 grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
+        <ul className="rail mt-12 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
           {commonProblems.items.map((p, i) => (
             <li key={p.title} className="reveal" style={stagger(i % 4)}>
               <div className="group relative h-full overflow-hidden rounded-3xl border border-navy-900/8 bg-white p-6 transition duration-500 hover:border-transparent hover:bg-navy-900 hover:text-ivory hover:shadow-lift">

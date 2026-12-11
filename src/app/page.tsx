@@ -8,6 +8,7 @@ import { Hero } from "@/components/sections/Hero";
 import { International } from "@/components/sections/International";
 import { NeedLawyer } from "@/components/sections/NeedLawyer";
 import { Problems } from "@/components/sections/Problems";
+import { QuickCallback } from "@/components/sections/QuickCallback";
 import { ServicesGrid } from "@/components/sections/ServicesGrid";
 import { Stats } from "@/components/sections/Stats";
 import { TeamSection } from "@/components/sections/TeamSection";
@@ -24,6 +25,7 @@ export default async function HomePage() {
   return (
     <>
       <Hero />
+      <QuickCallback />
       <ServicesGrid />
       <Stats />
       <WhyMiras />

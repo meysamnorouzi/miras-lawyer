@@ -10,7 +10,7 @@ export function BestFeatures() {
         <SectionHeading align="center" eyebrow="تمایز ما" title={bestFeatures.title} lead={bestFeatures.lead} />
         <div className="relative mt-14">
           <div className="draw-line absolute top-9 right-[12%] left-[12%] hidden h-px bg-linear-to-l from-transparent via-sea-300 to-transparent lg:block" />
-          <ol className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <ol className="grid grid-cols-2 gap-x-3 gap-y-10 lg:grid-cols-4 lg:gap-5">
             {bestFeatures.items.map((f, i) => (
               <li key={f.title} className="reveal relative text-center" style={stagger(i)}>
                 <div className="group mx-auto flex max-w-xs flex-col items-center">
@@ -21,8 +21,8 @@ export function BestFeatures() {
                       {toFa(i + 1)}
                     </span>
                   </span>
-                  <h3 className="mt-6 text-lg font-extrabold">{f.title}</h3>
-                  <p className="mt-2 text-[0.95rem] leading-8 text-navy-900/62">{f.text}</p>
+                  <h3 className="mt-5 text-[0.98rem] font-extrabold sm:mt-6 sm:text-lg">{f.title}</h3>
+                  <p className="mt-2 text-[0.82rem] leading-7 text-navy-900/62 sm:text-[0.95rem] sm:leading-8">{f.text}</p>
                 </div>
               </li>
             ))}

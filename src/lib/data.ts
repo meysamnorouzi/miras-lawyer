@@ -134,7 +134,8 @@ export async function getMember(slug: string): Promise<Member | null> {
 export async function getRelatedMembers(topics: string[], limit = 3): Promise<Member[]> {
   const team = await getTeam();
   const related = team.filter((m) => m.specialties.some((s) => topics.includes(s)));
-  return (related.length ? related : team).slice(0, limit);
+  const rest = team.filter((m) => !related.includes(m));
+  return [...related, ...rest].slice(0, Math.max(limit, Math.min(related.length, 4)));
 }
 
 /* ───────────── Services (WordPress Pages, matched by slug) ───────────── */

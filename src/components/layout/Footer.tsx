@@ -11,8 +11,8 @@ export function Footer() {
       <div className="absolute -top-40 left-1/2 -z-10 h-80 w-[60rem] -translate-x-1/2 rounded-full bg-glow/10 blur-3xl" />
 
       <div className="container-x">
-        <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-[1.3fr_0.8fr_1.1fr_1.1fr]">
-          <div>
+        <div className="grid grid-cols-2 gap-x-6 gap-y-12 lg:grid-cols-[1.3fr_0.8fr_1.1fr_1.1fr]">
+          <div className="col-span-2 lg:col-span-1">
             <Logo />
             <p className="mt-6 max-w-sm text-[0.95rem] leading-8 text-ivory/65">{site.description}</p>
             <div className="mt-6 flex gap-2">
@@ -56,7 +56,7 @@ export function Footer() {
             ))}
           </FooterCol>
 
-          <FooterCol title="ارتباط با ما">
+          <FooterCol title="ارتباط با ما" wide>
             <li className="flex gap-3 text-ivory/70">
               <Icon name="pin" className="mt-1.5 size-4.5 shrink-0 text-glow" />
               <span className="leading-7">{site.address}</span>
@@ -80,7 +80,21 @@ export function Footer() {
           </FooterCol>
         </div>
 
-        <div className="mt-16 flex flex-col items-center justify-between gap-3 border-t border-white/8 pt-8 text-sm text-ivory/45 sm:flex-row">
+        <ul className="mt-14 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {[
+            { icon: "scale", t: "وکلای پایه یک دادگستری" },
+            { icon: "lock", t: "محرمانگی کامل اطلاعات" },
+            { icon: "receipt", t: "قرارداد رسمی و شفاف" },
+            { icon: "globe", t: "پشتیبانی موکلین خارج از کشور" },
+          ].map((b) => (
+            <li key={b.t} className="flex items-center gap-3 rounded-2xl bg-white/[0.03] p-4 text-sm text-ivory/70 ring-1 ring-white/8">
+              <Icon name={b.icon} className="size-5 shrink-0 text-glow" />
+              {b.t}
+            </li>
+          ))}
+        </ul>
+
+        <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-white/8 pt-8 text-sm text-ivory/45 sm:flex-row">
           <p>© کلیه حقوق برای {site.fullName} محفوظ است.</p>
           <p className="ltr font-latin tracking-[0.25em] uppercase">{site.latinName}</p>
         </div>
@@ -89,9 +103,9 @@ export function Footer() {
   );
 }
 
-function FooterCol({ title, children }: { title: string; children: React.ReactNode }) {
+function FooterCol({ title, children, wide = false }: { title: string; children: React.ReactNode; wide?: boolean }) {
   return (
-    <div>
+    <div className={wide ? "col-span-2 lg:col-span-1" : undefined}>
       <h2 className="text-base font-extrabold text-ivory">{title}</h2>
       <span className="mt-3 block h-0.5 w-10 rounded-full bg-linear-to-l from-glow to-transparent" />
       <ul className="mt-5 space-y-3 text-[0.95rem]">{children}</ul>

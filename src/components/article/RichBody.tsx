@@ -1,19 +1,50 @@
+import { Fragment } from "react";
 import { Icon } from "@/components/ui/Icon";
+import { site } from "@/content/site";
 import { SmartImage } from "@/components/ui/SmartImage";
 import type { Block, Body } from "@/lib/types";
 import { slugify } from "@/lib/utils";
 
 /** Renders WordPress HTML or local structured blocks with the same typography. */
-export function RichBody({ body }: { body: Body }) {
+export function RichBody({ body, cta }: { body: Body; cta?: React.ReactNode }) {
   if (body.kind === "html") {
-    return <div className="prose-miras" dangerouslySetInnerHTML={{ __html: body.html }} />;
+    return (
+      <>
+        <div className="prose-miras" dangerouslySetInnerHTML={{ __html: body.html }} />
+        {cta}
+      </>
+    );
   }
+  const at = body.blocks.length > 3 ? 3 : body.blocks.length;
   return (
     <div className="prose-miras">
       {body.blocks.map((b, i) => (
-        <BlockView key={i} block={b} />
+        <Fragment key={i}>
+          {i === at && cta}
+          <BlockView block={b} />
+        </Fragment>
       ))}
+      {at === body.blocks.length && cta}
     </div>
+  );
+}
+
+/** Mid-article consultation prompt */
+export function InlineCta({ topic }: { topic: string }) {
+  return (
+    <aside className="on-dark noise reveal relative isolate !my-10 overflow-hidden rounded-3xl bg-navy-900 p-6 text-ivory sm:p-8">
+      <div className="absolute -top-16 -left-16 -z-10 size-48 rounded-full bg-glow/25 blur-3xl" />
+      <p className="!mt-0 text-lg leading-8 font-extrabold text-ivory">درباره «{topic}» سوال دارید؟</p>
+      <p className="!mt-1 text-sm leading-7 text-ivory/70">شرایط هر پرونده متفاوت است. پیش از هر اقدام، با یک وکیل متخصص ارث مشورت کنید.</p>
+      <div className="!mt-5 flex flex-wrap gap-3">
+        <a href="#consult" className="btn btn-primary min-h-11 !text-white !no-underline">
+          درخواست مشاوره
+        </a>
+        <a href={site.phone.href} className="btn btn-ghost min-h-11 !text-ivory !no-underline">
+          <Icon name="phone" className="size-4 text-glow" /> <span className="ltr">{site.phone.display}</span>
+        </a>
+      </div>
+    </aside>
   );
 }
 
