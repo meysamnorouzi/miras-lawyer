@@ -8,7 +8,7 @@ import { stagger } from "@/lib/utils";
 export function International() {
   return (
     <section className="container-x py-10 sm:py-16">
-      <div className="on-dark noise relative isolate grid items-center gap-10 overflow-hidden rounded-[2.2rem] bg-navy-900 p-6 text-ivory sm:p-12 lg:grid-cols-[1.1fr_0.9fr] lg:p-16">
+      <div className="on-dark noise relative isolate grid items-center gap-10 overflow-clip rounded-[2.2rem] bg-navy-900 p-6 text-ivory sm:p-12 lg:grid-cols-[1.1fr_0.9fr] lg:p-16">
         <div className="girih-bg absolute inset-0 -z-10 opacity-[0.06]" />
         <div className="absolute -top-32 -right-20 -z-10 size-96 rounded-full bg-sea-500/30 blur-3xl" />
         <div>

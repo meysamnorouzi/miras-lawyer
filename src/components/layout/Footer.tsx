@@ -6,7 +6,7 @@ import { mainNav, site } from "@/content/site";
 
 export function Footer() {
   return (
-    <footer className="on-dark relative isolate overflow-hidden bg-ink pt-20 pb-28 text-ivory lg:pb-10">
+    <footer className="on-dark relative isolate overflow-clip bg-ink pt-20 pb-28 text-ivory lg:pb-10">
       <div className="girih-bg absolute inset-0 -z-10 opacity-[0.04]" />
       <div className="absolute -top-40 left-1/2 -z-10 h-80 w-[60rem] -translate-x-1/2 rounded-full bg-glow/10 blur-3xl" />
 

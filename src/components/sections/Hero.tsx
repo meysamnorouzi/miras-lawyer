@@ -10,9 +10,9 @@ export function Hero() {
   const featured = featuredServiceSlugs.map((s) => getCategory(s)!).filter(Boolean);
   return (
     <>
-      <section data-depth-scope className="on-dark noise relative isolate overflow-hidden bg-navy-950 text-ivory">
+      <section data-depth-scope className="on-dark noise relative isolate overflow-clip bg-navy-950 text-ivory">
         {/* atmosphere */}
-        <div className="absolute inset-0 -z-10 overflow-hidden">
+        <div className="absolute inset-0 -z-10 overflow-clip">
           <div className="aurora" />
         </div>
         <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_20%_40%,#173e6b_0%,transparent_55%),radial-gradient(ellipse_at_85%_10%,#12385a_0%,transparent_45%)] opacity-80" />

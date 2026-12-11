@@ -9,7 +9,7 @@ import { stagger, toFa } from "@/lib/utils";
 export function Stats() {
   return (
     <section aria-label="آمار دپارتمان" className="container-x">
-      <div className="on-dark noise reveal-scale relative isolate overflow-hidden rounded-[2rem] bg-navy-900 px-5 py-10 text-ivory sm:px-10 sm:py-14">
+      <div className="on-dark noise reveal-scale relative isolate overflow-clip rounded-[2rem] bg-navy-900 px-5 py-10 text-ivory sm:px-10 sm:py-14">
         <div className="girih-bg absolute inset-0 -z-10 opacity-[0.07]" />
         <div className="breathe absolute -top-24 right-1/4 -z-10 size-72 rounded-full bg-glow/25 blur-3xl" />
         <div className="drift absolute -bottom-24 left-0 -z-10 size-72 rounded-full bg-sea-500/30 blur-3xl" />

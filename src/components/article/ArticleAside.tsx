@@ -54,7 +54,7 @@ export function ArticleAside({
             </nav>
           )}
 
-          <div className="on-dark noise relative isolate overflow-hidden rounded-3xl bg-navy-900 p-6 text-ivory">
+          <div className="on-dark noise relative isolate overflow-clip rounded-3xl bg-navy-900 p-6 text-ivory">
             <div className="breathe absolute -bottom-16 -left-16 -z-10 size-48 rounded-full bg-glow/30 blur-3xl" />
             <p className="text-lg leading-8 font-extrabold">سوالی درباره پرونده خود دارید؟</p>
             <p className="mt-2 text-sm leading-7 text-ivory/65">با یک وکیل متخصص ارث صحبت کنید.</p>

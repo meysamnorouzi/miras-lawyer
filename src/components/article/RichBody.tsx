@@ -32,7 +32,7 @@ export function RichBody({ body, cta }: { body: Body; cta?: React.ReactNode }) {
 /** Mid-article consultation prompt */
 export function InlineCta({ topic }: { topic: string }) {
   return (
-    <aside className="on-dark noise reveal relative isolate !my-10 overflow-hidden rounded-3xl bg-navy-900 p-6 text-ivory sm:p-8">
+    <aside className="on-dark noise reveal relative isolate !my-10 overflow-clip rounded-3xl bg-navy-900 p-6 text-ivory sm:p-8">
       <div className="absolute -top-16 -left-16 -z-10 size-48 rounded-full bg-glow/25 blur-3xl" />
       <p className="!mt-0 text-lg leading-8 font-extrabold text-ivory">درباره «{topic}» سوال دارید؟</p>
       <p className="!mt-1 text-sm leading-7 text-ivory/70">شرایط هر پرونده متفاوت است. پیش از هر اقدام، با یک وکیل متخصص ارث مشورت کنید.</p>

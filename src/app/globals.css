@@ -49,6 +49,7 @@
     scroll-padding-top: 6rem;
     color-scheme: light;
     interpolate-size: allow-keywords;
+    overflow-x: clip;
   }
   @media (prefers-reduced-motion: no-preference) {
     html {

@@ -9,7 +9,7 @@ import { stagger, toFa } from "@/lib/utils";
  */
 export function BestFeatures() {
   return (
-    <section className="section overflow-hidden bg-white">
+    <section className="section overflow-clip bg-white">
       <div className="container-x">
         <SectionHeading align="center" eyebrow="تمایز ما" title={bestFeatures.title} lead={bestFeatures.lead} />
         <div className="relative mt-16">

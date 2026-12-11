@@ -9,7 +9,7 @@ import { stagger, toFa } from "@/lib/utils";
  */
 export function Problems() {
   return (
-    <section className="section relative overflow-hidden bg-ivory-200/60">
+    <section className="section relative overflow-clip bg-ivory-200/60">
       <p
         className="text-outline-dark scroll-x pointer-events-none absolute top-6 right-0 font-extrabold whitespace-nowrap select-none text-[7rem] leading-none sm:text-[11rem]"
         aria-hidden="true"

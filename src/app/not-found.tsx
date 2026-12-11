@@ -4,7 +4,7 @@ import { Icon } from "@/components/ui/Icon";
 
 export default function NotFound() {
   return (
-    <section className="on-dark noise relative isolate grid min-h-[85dvh] place-items-center overflow-hidden bg-navy-950 px-5 pt-24 text-center text-ivory">
+    <section className="on-dark noise relative isolate grid min-h-[85dvh] place-items-center overflow-clip bg-navy-950 px-5 pt-24 text-center text-ivory">
       <div className="girih-bg absolute inset-0 -z-10 opacity-[0.06]" />
       <div className="breathe absolute top-1/2 left-1/2 -z-10 size-[30rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-glow/20 blur-3xl" />
       <div>

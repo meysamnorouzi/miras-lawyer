@@ -102,7 +102,7 @@ function MegaMenu() {
             </li>
           ))}
         </ul>
-        <div className="on-dark relative overflow-hidden rounded-2xl bg-navy-900 p-6 text-ivory">
+        <div className="on-dark relative overflow-clip rounded-2xl bg-navy-900 p-6 text-ivory">
           <div className="girih-bg absolute inset-0 opacity-10" />
           <div className="absolute -bottom-16 -left-16 size-48 rounded-full bg-glow/30 blur-3xl" />
           <div className="relative">

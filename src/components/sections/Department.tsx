@@ -14,7 +14,7 @@ export function Department() {
           <div className="relative" data-tilt="4">
             <div className="absolute -top-5 -right-5 size-32 rounded-3xl bg-sea-300/30" />
             <div className="absolute -bottom-5 -left-5 size-40 rounded-full border-2 border-dashed border-sea-300/60" />
-            <div className="reveal-clip relative overflow-hidden rounded-[2rem] shadow-lift">
+            <div className="reveal-clip relative overflow-clip rounded-[2rem] shadow-lift">
               <SmartImage image={images.department} sizes="(max-width: 1024px) 100vw, 50vw" className="parallax aspect-[4/3.4] w-full object-cover" />
               <span className="tilt-glare" />
             </div>

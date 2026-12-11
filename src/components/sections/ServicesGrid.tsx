@@ -101,7 +101,7 @@ export function ServicesGrid({ withHeading = true }: { withHeading?: boolean }) 
             <a
               href="#consult"
               data-spotlight
-              className="on-dark group relative isolate flex h-full min-h-44 flex-col justify-between gap-6 overflow-hidden rounded-[1.6rem] bg-navy-900 p-5 text-ivory sm:p-7 lg:flex-row lg:items-end"
+              className="on-dark group relative isolate flex h-full min-h-44 flex-col justify-between gap-6 overflow-clip rounded-[1.6rem] bg-navy-900 p-5 text-ivory sm:p-7 lg:flex-row lg:items-end"
             >
               <span className="spot spot-strong" />
               <span className="girih-bg absolute inset-0 -z-10 opacity-10" />

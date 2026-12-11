@@ -7,13 +7,13 @@ import { stagger } from "@/lib/utils";
 
 export function NeedLawyer() {
   return (
-    <section className="on-dark noise section relative isolate overflow-hidden bg-navy-950 text-ivory">
+    <section className="on-dark noise section relative isolate overflow-clip bg-navy-950 text-ivory">
       <div className="girih-bg absolute inset-0 -z-10 opacity-[0.05]" />
       <div className="absolute top-0 left-0 -z-10 size-[30rem] rounded-full bg-glow/15 blur-3xl" />
       <div className="container-x grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
         <div className="reveal-scale relative order-2 lg:order-1">
           <div className="absolute -inset-4 rounded-[2.4rem] bg-linear-to-tr from-sea-500/40 to-glow/20 blur-2xl" />
-          <div className="relative overflow-hidden rounded-[2rem] ring-1 ring-white/10">
+          <div className="relative overflow-clip rounded-[2rem] ring-1 ring-white/10">
             <SmartImage image={images.family} sizes="(max-width: 1024px) 100vw, 50vw" className="parallax aspect-[4/3] w-full object-cover" />
           </div>
           <div className="glass absolute -bottom-6 right-6 max-w-[15rem] rounded-2xl p-4 shadow-lift sm:right-10">

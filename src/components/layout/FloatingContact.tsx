@@ -25,7 +25,7 @@ export function FloatingContact() {
         popover="auto"
         className="contact-pop m-0 w-80 rounded-3xl bg-white p-0 text-navy-900 shadow-lift ring-1 ring-navy-900/5 [inset:auto_auto_6.5rem_1.5rem]"
       >
-        <div className="on-dark relative overflow-hidden rounded-t-3xl bg-navy-900 p-5 text-ivory">
+        <div className="on-dark relative overflow-clip rounded-t-3xl bg-navy-900 p-5 text-ivory">
           <div className="absolute -top-10 -left-10 size-32 rounded-full bg-glow/30 blur-2xl" />
           <p className="relative flex items-center gap-2 font-extrabold">
             <span className="size-2 rounded-full bg-[#4ade80]" /> کارشناس پذیرش آنلاین است

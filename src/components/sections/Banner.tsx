@@ -10,7 +10,7 @@ import { stagger } from "@/lib/utils";
 export function Banner() {
   const names = services.flatMap((s) => [s.title, ...s.children.slice(0, 2).map((c) => c.title)]);
   return (
-    <section className="on-dark relative isolate overflow-hidden bg-navy-950 text-ivory">
+    <section className="on-dark relative isolate overflow-clip bg-navy-950 text-ivory">
       <Image
         src={images.banner.src}
         alt=""
@@ -51,7 +51,7 @@ export function Banner() {
 
       <div className="relative border-t border-white/10 bg-white/[0.03] backdrop-blur-sm" aria-hidden="true">
         {[names, [...names].reverse()].map((row, r) => (
-          <div key={r} className={r ? "marquee overflow-hidden border-t border-white/5 py-4" : "marquee overflow-hidden py-4"}>
+          <div key={r} className={r ? "marquee overflow-clip border-t border-white/5 py-4" : "marquee overflow-clip py-4"}>
             <div className={r ? "marquee-track reverse flex w-max gap-10 whitespace-nowrap" : "marquee-track flex w-max gap-10 whitespace-nowrap"}>
               {[...row, ...row].map((n, i) => (
                 <span key={i} className={r ? "flex items-center gap-10 text-base font-medium text-ivory/35" : "flex items-center gap-10 text-lg font-bold text-ivory/60"}>

@@ -49,7 +49,7 @@ async function MemberView({ params }: Pick<PageProps<"/team/[slug]">, "params">)
 
   return (
     <>
-      <section className="on-dark noise relative isolate overflow-hidden bg-navy-950 pt-28 pb-16 text-ivory sm:pt-36 sm:pb-24">
+      <section className="on-dark noise relative isolate overflow-clip bg-navy-950 pt-28 pb-16 text-ivory sm:pt-36 sm:pb-24">
         <div className="girih-bg absolute inset-0 -z-10 opacity-[0.06]" />
         <div className="breathe absolute -top-40 -left-40 -z-10 size-[34rem] rounded-full bg-glow/20 blur-3xl" />
         <div className="container-x grid items-center gap-10 lg:grid-cols-[22rem_1fr] lg:gap-16">

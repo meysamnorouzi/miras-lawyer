@@ -36,7 +36,7 @@ export function WhyMiras() {
               <li key={item.title} style={vars}>
                 <div
                   data-spotlight
-                  className={cn("stack-card relative isolate overflow-hidden rounded-[2rem] p-7 shadow-lift sm:p-9", t.card)}
+                  className={cn("stack-card relative isolate overflow-clip rounded-[2rem] p-7 shadow-lift sm:p-9", t.card)}
                   style={vars}
                 >
                   <span className="spot" />

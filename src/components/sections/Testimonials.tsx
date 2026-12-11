@@ -18,7 +18,7 @@ function Quote({ t, dark = false }: { t: (typeof testimonials)[number]; dark?: b
     <figure
       data-spotlight
       className={cn(
-        "relative flex h-full flex-col overflow-hidden rounded-[1.75rem] p-6 shadow-lift transition duration-500 sm:p-7 lg:p-6",
+        "relative flex h-full flex-col overflow-clip rounded-[1.75rem] p-6 shadow-lift transition duration-500 sm:p-7 lg:p-6",
         dark ? "on-dark bg-navy-900 text-ivory" : "bg-white ring-1 ring-navy-900/6",
       )}
     >
@@ -59,7 +59,7 @@ export function Testimonials({ compact = false }: { compact?: boolean }) {
 
   const satisfaction = stats.find((s) => s.suffix === "٪");
   return (
-    <section className="section relative overflow-hidden bg-white">
+    <section className="section relative overflow-clip bg-white">
       <div className="absolute top-1/2 left-1/4 -z-0 size-[32rem] -translate-y-1/2 rounded-full bg-sea-100/70 blur-3xl" aria-hidden="true" />
       <div className="container-x relative grid items-center gap-12 lg:grid-cols-[0.62fr_1.38fr] lg:gap-12">
         <div>

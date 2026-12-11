@@ -10,7 +10,7 @@ export function CaseStudy({ data }: { data: CS }) {
   ];
   return (
     <section className="container-x py-12 sm:py-16">
-      <div className="on-dark noise relative isolate overflow-hidden rounded-[2.2rem] bg-navy-900 p-6 text-ivory sm:p-12">
+      <div className="on-dark noise relative isolate overflow-clip rounded-[2.2rem] bg-navy-900 p-6 text-ivory sm:p-12">
         <div className="girih-bg absolute inset-0 -z-10 opacity-[0.06]" />
         <div className="absolute -top-20 -left-20 -z-10 size-80 rounded-full bg-glow/20 blur-3xl" />
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
