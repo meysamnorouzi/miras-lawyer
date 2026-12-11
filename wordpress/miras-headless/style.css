@@ -1,0 +1,6 @@
+/*
+Theme Name: Miras Headless
+Description: Minimal theme for running WordPress as the headless CMS of the Miras Lawyer Next.js site. Registers the "lawyer" and "consultation" post types and tells the front end to refresh its cache whenever content changes. No plugins required.
+Version: 1.0.0
+Text Domain: miras-headless
+*/
