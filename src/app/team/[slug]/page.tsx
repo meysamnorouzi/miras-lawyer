@@ -12,6 +12,7 @@ import { JsonLd } from "@/components/ui/JsonLd";
 import { getCategory } from "@/content/services";
 import { site } from "@/content/site";
 import { getMember, getTeam } from "@/lib/data";
+import { absoluteUrl, ldId, pageMetadata } from "@/lib/seo";
 import { decodeParam, stagger } from "@/lib/utils";
 
 export async function generateStaticParams() {
@@ -22,7 +23,13 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/team/[slug]">): Promise<Metadata> {
   const m = await getMember(decodeParam((await params).slug));
   if (!m) return { title: "یافت نشد" };
-  return { title: `${m.name} · ${m.role}`, description: m.bio.slice(0, 160), alternates: { canonical: `/team/${m.slug}` } };
+  return pageMetadata({
+    title: `${m.name}؛ ${m.role.split("·")[0].trim()}`,
+    description: m.bio,
+    path: `/team/${m.slug}`,
+    image: m.photo ?? "/og/team.jpg",
+    type: "profile",
+  });
 }
 
 export default function MemberPage(props: PageProps<"/team/[slug]">) {
@@ -107,10 +114,18 @@ async function MemberView({ params }: Pick<PageProps<"/team/[slug]">, "params">)
       <JsonLd
         data={{
           "@context": "https://schema.org",
-          "@type": "Person",
-          name: member.name,
-          jobTitle: member.role,
-          worksFor: { "@type": "LegalService", name: site.fullName, url: site.url },
+          "@type": "ProfilePage",
+          url: absoluteUrl(`/team/${member.slug}`),
+          mainEntity: {
+            "@type": "Person",
+            name: member.name,
+            jobTitle: member.role,
+            description: member.bio,
+            ...(member.photo ? { image: absoluteUrl(member.photo.src) } : {}),
+            ...(member.education ? { hasCredential: { "@type": "EducationalOccupationalCredential", name: member.education } } : {}),
+            knowsAbout: areas.map((a) => a.title),
+            worksFor: { "@id": ldId.org },
+          },
         }}
       />
     </>

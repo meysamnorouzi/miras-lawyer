@@ -2,6 +2,7 @@ import { Icon } from "@/components/ui/Icon";
 import { SmartImage } from "@/components/ui/SmartImage";
 import { images } from "@/content/images";
 import { needLawyer } from "@/content/site";
+import { SplitWords } from "@/components/ui/SplitWords";
 import { stagger } from "@/lib/utils";
 
 export function NeedLawyer() {
@@ -25,8 +26,8 @@ export function NeedLawyer() {
 
         <div className="order-1 lg:order-2">
           <p className="eyebrow reveal">دلیل نیاز به وکیل</p>
-          <h2 className="h-section reveal mt-3" style={stagger(1)}>
-            {needLawyer.title}
+          <h2 className="h-section mt-3">
+            <SplitWords text={needLawyer.title} />
           </h2>
           <p className="reveal mt-4 leading-[2] text-ivory/70" style={stagger(2)}>
             {needLawyer.lead}

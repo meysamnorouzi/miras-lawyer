@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { PageSkeleton } from "@/components/article/ServiceTemplate";
 import { BlogIndex } from "@/components/sections/BlogIndex";
 import { getPosts } from "@/lib/data";
+import { pageMetadata } from "@/lib/seo";
 import { toFa } from "@/lib/utils";
 
 export async function generateStaticParams() {
@@ -13,10 +14,12 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/blog/page/[page]">): Promise<Metadata> {
   const n = Number((await params).page);
-  return {
-    title: `بلاگ حقوقی ارث · صفحه ${toFa(n)}`,
-    alternates: { canonical: n <= 1 ? "/blog" : `/blog/page/${n}` },
-  };
+  return pageMetadata({
+    title: `بلاگ حقوقی ارث و وراثت · صفحه ${toFa(n)}`,
+    description: `صفحه ${toFa(n)} مقالات و راهنماهای تخصصی وکیل میراث درباره ارث، حصر وراثت، وصیت، مالیات بر ارث و دعاوی وراث.`,
+    path: n <= 1 ? "/blog" : `/blog/page/${n}`,
+    image: "/og/blog.jpg",
+  });
 }
 
 export default function BlogPaged(props: PageProps<"/blog/page/[page]">) {

@@ -10,11 +10,29 @@ export function Hero() {
   const featured = featuredServiceSlugs.map((s) => getCategory(s)!).filter(Boolean);
   return (
     <>
-      <section className="on-dark noise relative isolate overflow-hidden bg-navy-950 text-ivory">
+      <section data-depth-scope className="on-dark noise relative isolate overflow-hidden bg-navy-950 text-ivory">
         {/* atmosphere */}
-        <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_20%_40%,#173e6b_0%,transparent_55%),radial-gradient(ellipse_at_85%_10%,#12385a_0%,transparent_45%)]" />
+        <div className="absolute inset-0 -z-10 overflow-hidden">
+          <div className="aurora" />
+        </div>
+        <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_20%_40%,#173e6b_0%,transparent_55%),radial-gradient(ellipse_at_85%_10%,#12385a_0%,transparent_45%)] opacity-80" />
+        <div className="beam -z-10 hidden sm:block" />
+        <div className="hero-grid -z-10" />
         <div className="girih-bg absolute inset-0 -z-10 opacity-[0.05] [mask-image:linear-gradient(to_bottom,#000,transparent)]" />
-        <div className="breathe absolute top-1/3 left-[8%] -z-10 size-[28rem] rounded-full bg-glow/20 blur-[90px]" />
+        <div className="drift absolute top-1/3 left-[8%] -z-10"><div className="breathe size-[28rem] rounded-full bg-glow/20 blur-[90px]" /></div>
+        <div className="drift absolute -right-24 bottom-10 -z-10 size-[22rem] rounded-full bg-sea-500/20 blur-[80px] [animation-delay:-7s]" />
+        {/* stars */}
+        <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true" data-depth style={{ "--d": 6 } as React.CSSProperties}>
+          {[
+            [12, 18], [28, 9], [46, 22], [63, 12], [81, 26], [90, 8], [8, 52], [36, 64], [72, 58], [55, 40], [20, 80], [86, 74],
+          ].map(([x, y], i) => (
+            <span
+              key={i}
+              className="twinkle absolute size-1 rounded-full bg-glow-200 shadow-[0_0_8px_2px_rgb(63_193_224/0.6)]"
+              style={{ left: `${x}%`, top: `${y}%`, "--i": i } as React.CSSProperties}
+            />
+          ))}
+        </div>
 
         <div className="container-x grid items-center gap-12 pt-28 pb-36 sm:pt-32 lg:grid-cols-[1.08fr_1fr] lg:gap-8 lg:pt-36 lg:pb-44">
           <div>
@@ -39,11 +57,11 @@ export function Hero() {
             </p>
 
             <div className="rise mt-9 flex flex-col gap-3 sm:flex-row" style={stagger(3)}>
-              <a href="#consult" className="btn btn-primary min-h-14 px-8 text-base">
+              <a href="#consult" data-magnetic className="btn btn-primary min-h-14 px-8 text-base">
                 درخواست مشاوره تخصصی
                 <Icon name="arrow" className="size-5" />
               </a>
-              <a href={site.phone.href} className="btn btn-ghost min-h-14 px-7 text-base">
+              <a href={site.phone.href} data-magnetic className="btn btn-ghost min-h-14 px-7 text-base">
                 <Icon name="phone" className="size-5 text-glow" />
                 <span className="ltr">{site.phone.display}</span>
               </a>
@@ -76,9 +94,17 @@ export function Hero() {
 
           {/* Art */}
           <div className="rise relative mx-auto w-full max-w-[30rem] lg:max-w-none" style={stagger(2)}>
-            <div className="absolute inset-[6%] -z-10 animate-spin-slow rounded-full border border-dashed border-glow/25" />
+            <div className="absolute inset-[6%] -z-10" data-depth style={{ "--d": 8 } as React.CSSProperties}>
+              <div className="size-full animate-spin-slow rounded-full border border-dashed border-glow/25" />
+            </div>
+            <div className="absolute inset-[-2%] -z-10" data-depth style={{ "--d": 14 } as React.CSSProperties}>
+              <div className="orbit-rev size-full rounded-full border border-white/[0.06]">
+                <span className="absolute top-1/2 -left-1 size-2 rounded-full bg-glow shadow-[0_0_12px_3px_rgb(63_193_224/0.7)]" />
+                <span className="absolute -top-1 left-1/2 size-1.5 rounded-full bg-gold shadow-[0_0_10px_2px_rgb(232_194_122/0.7)]" />
+              </div>
+            </div>
             <div className="absolute inset-[16%] -z-10 rounded-full bg-glow/15 blur-3xl" />
-            <div className="animate-float-slow">
+            <div className="animate-float-slow" data-depth style={{ "--d": -10 } as React.CSSProperties}>
               <Image
                 src={images.hero.src}
                 alt={images.hero.alt}
@@ -91,7 +117,7 @@ export function Hero() {
               />
             </div>
 
-            <div className="glass absolute top-[14%] -right-1 flex animate-float items-center gap-3 rounded-2xl px-4 py-3 shadow-lift sm:-right-6">
+            <div data-depth style={{ "--d": 22 } as React.CSSProperties} className="glass absolute top-[14%] -right-1 flex animate-float items-center gap-3 rounded-2xl px-4 py-3 shadow-lift sm:-right-6">
               <span className="grid size-10 place-items-center rounded-xl bg-sea-500/90">
                 <Icon name="certificate" className="size-5" />
               </span>
@@ -104,6 +130,8 @@ export function Hero() {
             </div>
 
             <div
+              data-depth
+              style={{ "--d": 30 } as React.CSSProperties}
               className="glass absolute bottom-[12%] -left-1 flex animate-float items-center gap-3 rounded-2xl px-4 py-3 shadow-lift [animation-delay:-3s] sm:-left-6"
             >
               <span className="grid size-10 place-items-center rounded-xl bg-white/10 text-glow">
@@ -121,6 +149,18 @@ export function Hero() {
           </div>
         </div>
 
+        {/* scroll cue */}
+        <a
+          href="#services"
+          aria-label="مشاهده خدمات"
+          className="rise absolute bottom-24 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-[0.7rem] tracking-widest text-ivory/45 transition hover:text-glow lg:flex"
+          style={stagger(6)}
+        >
+          <span className="flex h-10 w-6 justify-center rounded-full border border-current pt-2">
+            <span className="scroll-cue-dot size-1.5 rounded-full bg-glow" />
+          </span>
+        </a>
+
         {/* curved edge */}
         <svg viewBox="0 0 1440 80" preserveAspectRatio="none" className="absolute inset-x-0 -bottom-px h-10 w-full text-ivory sm:h-16" aria-hidden="true">
           <path d="M0 80 L0 40 Q720 -30 1440 40 L1440 80 Z" fill="currentColor" />
@@ -134,12 +174,14 @@ export function Hero() {
             <Link
               key={s.slug}
               href={`/services/${s.slug}`}
+              data-spotlight
               className="group relative flex items-center gap-4 p-5 transition hover:bg-ivory sm:p-7 [&:not(:last-child)]:border-b sm:[&:not(:last-child)]:border-b-0 sm:[&:not(:last-child)]:border-l border-navy-900/8"
             >
-              <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-navy-800 text-glow transition duration-500 group-hover:rotate-[-6deg] group-hover:bg-sea-500 group-hover:text-white">
+              <span className="spot" />
+              <span className="relative grid size-14 shrink-0 place-items-center rounded-2xl bg-navy-800 text-glow transition duration-500 group-hover:rotate-[-6deg] group-hover:bg-sea-500 group-hover:text-white">
                 <Icon name={s.icon} className="size-7" strokeWidth={1.5} />
               </span>
-              <span className="min-w-0 flex-1">
+              <span className="relative min-w-0 flex-1">
                 <span className="block text-[1.05rem] font-extrabold text-navy-900">{s.title}</span>
                 <span className="mt-0.5 block truncate text-sm text-navy-900/55">
                   {["تعیین دقیق سهم هر وارث", "سریع، الکترونیکی و بی‌نقص", "دفاع قاطع از حق شما"][i]}

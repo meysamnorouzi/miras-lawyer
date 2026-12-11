@@ -2,6 +2,7 @@ import { ConsultationForm } from "@/components/forms/ConsultationForm";
 import { Icon } from "@/components/ui/Icon";
 import { services } from "@/content/services";
 import { site } from "@/content/site";
+import { SplitWords } from "@/components/ui/SplitWords";
 import { stagger } from "@/lib/utils";
 
 export function ConsultSection({
@@ -19,11 +20,11 @@ export function ConsultSection({
     <section id="consult" className="container-x scroll-mt-24 py-12 sm:py-20">
       <div className="on-dark noise relative isolate grid gap-10 overflow-hidden rounded-[2.2rem] bg-navy-950 p-5 text-ivory sm:p-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-14 lg:p-14">
         <div className="girih-bg absolute inset-0 -z-10 opacity-[0.05]" />
-        <div className="breathe absolute -bottom-40 -right-40 -z-10 size-[30rem] rounded-full bg-glow/20 blur-3xl" />
+        <div className="breathe drift absolute -bottom-40 -right-40 -z-10 size-[30rem] rounded-full bg-glow/20 blur-3xl" />
         <div className="px-1 pt-3 sm:p-0">
           <p className="eyebrow reveal">فرم مشاوره</p>
-          <h2 className="h-section reveal mt-3" style={stagger(1)}>
-            {title}
+          <h2 className="h-section mt-3">
+            <SplitWords text={title} />
           </h2>
           <p className="reveal mt-4 leading-[2] text-ivory/70" style={stagger(2)}>
             {lead}
@@ -51,7 +52,7 @@ export function ConsultSection({
             ))}
           </ul>
         </div>
-        <div className="glass rounded-[1.7rem] p-5 sm:p-8">
+        <div className="glass glow-border is-live rounded-[1.7rem] p-5 sm:p-8">
           <ConsultationForm dark topics={services.map((s) => s.title)} defaultTopic={defaultTopic} page={page} />
         </div>
       </div>

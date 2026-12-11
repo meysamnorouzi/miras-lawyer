@@ -7,6 +7,7 @@
  *   briefly so the real content returns as soon as the CMS is back.
  */
 import { cacheLife, cacheTag } from "next/cache";
+import { artForText } from "@/content/art";
 import { images } from "@/content/images";
 import { localPosts } from "@/content/posts";
 import { getCategory } from "@/content/services";
@@ -37,13 +38,16 @@ function mapPost(e: WpEntity): Post {
   const { html, faqs } = extractFaqs(cleanContent(raw));
   const terms = e._embedded?.["wp:term"]?.flat() ?? [];
   const category = terms.find((t) => t.taxonomy === "category");
+  const title = wpTitle(e);
   return {
     slug: decodeParam(e.slug),
-    title: wpTitle(e),
+    title,
     excerpt: wpExcerpt(e),
     date: e.date,
+    modified: e.modified,
     category: category?.name ?? "مقالات",
-    cover: wpImage(e, images.cover),
+    // no featured image: use the illustration that matches the subject
+    cover: wpImage(e, artForText(`${title} ${category?.name ?? ""}`) ?? images.cover),
     author: e._embedded?.author?.[0]?.name ?? "تیم وکیل میراث",
     body: { kind: "html", html },
     faqs,
@@ -92,6 +96,19 @@ export async function getPostSlugs(): Promise<string[]> {
   }
   fallbackLife();
   return localPosts.map((p) => p.slug);
+}
+
+/** Every post with the fields the sitemap and llms.txt need. */
+export async function getPostIndex(): Promise<Pick<Post, "slug" | "title" | "excerpt" | "date" | "modified" | "cover" | "category">[]> {
+  "use cache";
+  cacheTag("wp", "wp:posts");
+  const res = await wpGet<WpEntity[]>("posts", { per_page: 100, _embed: "wp:featuredmedia,wp:term" });
+  if (res) {
+    cacheLife("hours");
+    return res.data.map(mapPost).map(({ slug, title, excerpt, date, modified, cover, category }) => ({ slug, title, excerpt, date, modified, cover, category }));
+  }
+  fallbackLife();
+  return localPosts;
 }
 
 /* ───────────── Team (custom post type "lawyer") ───────────── */

@@ -10,115 +10,14 @@
  * and it will be turned into the video poster.
  */
 import sharp from "sharp";
+import { C, archPath, baseDefs, emblem, f, girih, particles, person, rng, vignette } from "./lib/svg.mjs";
+import * as art from "./lib/service-art.mjs";
 import { mkdir, writeFile, access } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = path.join(root, "public/images");
-const C = {
-  ink: "#050E1E",
-  navy950: "#07142A",
-  navy900: "#0B1E3A",
-  navy: "#0F2747",
-  navy700: "#1B3A66",
-  slate: "#6474B8",
-  teal: "#3F7F7F",
-  tealLight: "#5FB3AE",
-  cyan: "#3FC1E0",
-  ivory: "#F8F7F2",
-  sand: "#D9C9A3",
-};
-
-/* ---------- helpers ---------- */
-function rng(seed) {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-const f = (n) => Math.round(n * 10) / 10;
-
-/** Persian four-centred arch (محراب) */
-function archPath(cx, baseY, w, springY, apexY) {
-  const l = cx - w / 2;
-  const r = cx + w / 2;
-  const h = springY - apexY;
-  return `M${f(l)} ${f(baseY)} L${f(l)} ${f(springY)} C${f(l)} ${f(springY - h * 0.62)} ${f(cx - w * 0.2)} ${f(apexY + h * 0.18)} ${f(cx)} ${f(apexY)} C${f(cx + w * 0.2)} ${f(apexY + h * 0.18)} ${f(r)} ${f(springY - h * 0.62)} ${f(r)} ${f(springY)} L${f(r)} ${f(baseY)}`;
-}
-
-const baseDefs = `
-  <filter id="blur4" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
-  <filter id="blur10" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>
-  <filter id="blur24" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="24"/></filter>
-  <filter id="blur60" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="60"/></filter>
-  <linearGradient id="gCyanTeal" x1="0" y1="1" x2="0" y2="0">
-    <stop offset="0" stop-color="${C.teal}"/><stop offset="1" stop-color="${C.cyan}"/>
-  </linearGradient>
-  <linearGradient id="gSand" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#F4E7C6"/><stop offset="1" stop-color="${C.sand}"/>
-  </linearGradient>`;
-
-function particles(r, n, w, h, color = C.cyan, maxR = 2.2, maxO = 0.7) {
-  let s = "";
-  for (let i = 0; i < n; i++) {
-    const x = r() * w;
-    const y = r() * h;
-    const rad = 0.4 + r() * maxR;
-    s += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(rad)}" fill="${color}" opacity="${f((0.1 + r() * maxO) * 100) / 100}"/>`;
-  }
-  return s;
-}
-
-function vignette(w, h, strength = 0.75) {
-  return `<radialGradient id="vig" cx="50%" cy="50%" r="75%">
-      <stop offset="0.55" stop-color="#000" stop-opacity="0"/>
-      <stop offset="1" stop-color="#000" stop-opacity="${strength}"/>
-    </radialGradient>
-    <rect width="${w}" height="${h}" fill="url(#vig)"/>`;
-}
-
-/** Eight-fold girih star tiling */
-function girih(w, h, size, stroke, opacity, sw = 1.2) {
-  let s = `<g fill="none" stroke="${stroke}" stroke-width="${sw}" opacity="${opacity}">`;
-  for (let y = -size; y < h + size; y += size) {
-    for (let x = -size; x < w + size; x += size) {
-      const cx = x + size / 2;
-      const cy = y + size / 2;
-      const R = size * 0.42;
-      const r2 = R * 0.62;
-      let pts = [];
-      for (let k = 0; k < 16; k++) {
-        const a = (Math.PI / 8) * k - Math.PI / 2;
-        const rad = k % 2 === 0 ? R : r2;
-        pts.push(`${f(cx + Math.cos(a) * rad)},${f(cy + Math.sin(a) * rad)}`);
-      }
-      s += `<polygon points="${pts.join(" ")}"/>`;
-      s += `<rect x="${f(cx - R * 0.5)}" y="${f(cy - R * 0.5)}" width="${f(R)}" height="${f(R)}" transform="rotate(45 ${f(cx)} ${f(cy)})"/>`;
-      s += `<line x1="${f(cx + R)}" y1="${f(cy)}" x2="${f(cx + size - R)}" y2="${f(cy)}"/>`;
-      s += `<line x1="${f(cx)}" y1="${f(cy + R)}" x2="${f(cx)}" y2="${f(cy + size - R)}"/>`;
-    }
-  }
-  return s + "</g>";
-}
-
-/** The brand emblem (same geometry as src/components/brand/Emblem.tsx) */
-function emblem(x, y, scale, color = C.ivory, accent = C.cyan) {
-  return `<g transform="translate(${x} ${y}) scale(${scale})" fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <path d="${archPath(32, 58, 40, 28, 4)}" stroke="${color}" stroke-width="2.6"/>
-    <path d="M8 58 H56" stroke="${color}" stroke-width="2.6"/>
-    <path d="M32 52 V22 M32 40 C27 38 23.5 34.5 22 29 M32 34 C37 32 40.5 28.5 42 23" stroke="${color}" stroke-width="2.4"/>
-    <circle cx="32" cy="19" r="3.2" fill="${color}" stroke="none"/>
-    <circle cx="21.4" cy="26.6" r="2.6" fill="${color}" stroke="none"/>
-    <circle cx="42.6" cy="20.6" r="2.6" fill="${color}" stroke="none"/>
-    <path d="M15 49 C25 39 38 34.5 52 35.5 C39 37.5 27.5 42 18.5 51 Z" fill="${accent}" stroke="none"/>
-  </g>`;
-}
-
 /* ---------- 1. Hero: glowing family tree inside a Persian arch ---------- */
 function heroTree() {
   const W = 1200;
@@ -486,6 +385,14 @@ function family() {
         lines += `<path d="M${p} ${ys[i - 1]} V${midY} H${x} V${ys[i]}"/>`;
       }
       const big = i < 2;
+      if (i === 3 && x === 860) {
+        // the heir that was left out: dashed, highlighted
+        nodes += `<circle cx="${x}" cy="${ys[i]}" r="54" fill="${C.sand}" opacity="0.28" filter="url(#blur10)"/>
+          <circle cx="${x}" cy="${ys[i]}" r="34" fill="none" stroke="${C.sand}" stroke-width="2" opacity="0.6"/>
+          <circle cx="${x}" cy="${ys[i]}" r="48" fill="none" stroke="${C.sand}" stroke-width="1.2" opacity="0.35"/>
+          ${person(x, ys[i], 19, { ring: C.sand, dashed: true, glow: false })}`;
+        return;
+      }
       nodes += `<circle cx="${x}" cy="${ys[i]}" r="${big ? 40 : 26}" fill="${C.cyan}" opacity="0.25" filter="url(#blur10)"/>
         <circle cx="${x}" cy="${ys[i]}" r="${big ? 24 : 15}" fill="${C.navy}" stroke="${big ? C.ivory : "#9FE6F5"}" stroke-width="3"/>
         <circle cx="${x}" cy="${ys[i] - (big ? 6 : 4)}" r="${big ? 7 : 4.5}" fill="${big ? C.ivory : "#9FE6F5"}"/>
@@ -594,8 +501,42 @@ async function exists(p) {
   }
 }
 
+/** `npm run images -- svc-tax family` renders only the named images */
+const only = process.argv.slice(2).length ? process.argv.slice(2) : null;
+
 async function main() {
   await mkdir(OUT, { recursive: true });
+  if (only) {
+    const legacy = { "hero-tree": heroTree, department, banner, about, contact, international, family, documents, cover };
+    for (const n of only) if (legacy[n]) await render(n, legacy[n](), n === "international" ? 1000 : 1200);
+  } else {
+    await renderLegacy();
+  }
+  await renderServiceArt();
+}
+
+async function renderServiceArt() {
+  // One illustration per service area (see scripts/lib/service-art.mjs)
+  for (const [name, draw] of Object.entries({
+    "svc-inheritance": art.inheritance,
+    "svc-certificate": art.certificate,
+    "svc-classes": art.classes,
+    "svc-dispute": art.dispute,
+    "svc-tax": art.tax,
+    "svc-property": art.property,
+    "svc-will": art.will,
+    "svc-guardian": art.guardian,
+    "svc-presumed": art.presumed,
+    "svc-seizure": art.seizure,
+    "svc-dowry": art.dowry,
+    "svc-forgery": art.forgery,
+  })) {
+    if (only && !only.includes(name)) continue;
+    await render(name, draw(), 1600, 80);
+  }
+}
+
+async function renderLegacy() {
   await render("hero-tree", heroTree(), 1200);
   await render("department", department(), 1200);
   await render("banner", banner(), 1920, 72);

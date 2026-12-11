@@ -9,13 +9,15 @@ import { PageHero } from "@/components/ui/PageHero";
 import { images } from "@/content/images";
 import { department, site, whyMiras } from "@/content/site";
 import { getTeam } from "@/lib/data";
+import { pageMetadata } from "@/lib/seo";
 import { stagger } from "@/lib/utils";
 
-export const metadata: Metadata = {
-  title: "درباره ما",
-  description: `آشنایی با ${site.fullName}؛ دپارتمانی متمرکز بر دعاوی ارث، وصیت و تقسیم ترکه.`,
-  alternates: { canonical: "/about" },
-};
+export const metadata: Metadata = pageMetadata({
+  title: "درباره دپارتمان وکیل میراث",
+  description: `آشنایی با ${site.fullName}؛ دپارتمانی متمرکز بر دعاوی ارث، وصیت و تقسیم ترکه با وکلای پایه یک و پیگیری تا نتیجه نهایی.`,
+  path: "/about",
+  image: "/og/about.jpg",
+});
 
 const values = [
   { icon: "scale", title: "انصاف", text: "حق هر وارث، نه بیشتر و نه کمتر." },

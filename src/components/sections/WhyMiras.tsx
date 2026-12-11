@@ -1,9 +1,18 @@
 import { Icon } from "@/components/ui/Icon";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { whyMiras } from "@/content/site";
-import { stagger, toFa } from "@/lib/utils";
+import { cn, stagger, toFa } from "@/lib/utils";
+
+/** Each card has its own tone so the stack reads as distinct layers. */
+const tones = [
+  { card: "on-dark bg-navy-900 text-ivory", icon: "bg-glow/15 text-glow ring-1 ring-glow/30", text: "text-ivory/70", num: "text-outline" },
+  { card: "bg-white text-navy-900 ring-1 ring-navy-900/8", icon: "bg-sea-100 text-sea-500", text: "text-navy-900/65", num: "text-outline-dark" },
+  { card: "on-dark bg-linear-to-br from-sea-700 to-sea-500 text-ivory", icon: "bg-white/15 text-white ring-1 ring-white/25", text: "text-ivory/80", num: "text-outline" },
+  { card: "bg-ivory-200 text-navy-900 ring-1 ring-navy-900/8", icon: "bg-navy-900 text-glow", text: "text-navy-900/65", num: "text-outline-dark" },
+];
 
 export function WhyMiras() {
+  const n = whyMiras.items.length;
   return (
     <section className="section">
       <div className="container-x grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
@@ -18,21 +27,33 @@ export function WhyMiras() {
             </span>
           </div>
         </div>
-        <ul className="grid items-start gap-4 sm:grid-cols-2">
-          {whyMiras.items.map((item, i) => (
-            <li key={item.title} className="reveal sm:even:mt-10" style={stagger(i)}>
-              <div className="card card-hover group h-full p-6 sm:p-7">
-                <div className="flex items-center justify-between">
-                  <span className="grid size-13 place-items-center rounded-2xl bg-sea-100 text-sea-500 transition duration-500 group-hover:bg-sea-500 group-hover:text-white">
-                    <Icon name={item.icon} className="size-6" />
+
+        <ul className="stack flex flex-col gap-5 pb-4">
+          {whyMiras.items.map((item, i) => {
+            const t = tones[i % tones.length];
+            const vars = { "--i": i, "--n": n } as React.CSSProperties;
+            return (
+              <li key={item.title} style={vars}>
+                <div
+                  data-spotlight
+                  className={cn("stack-card relative isolate overflow-hidden rounded-[2rem] p-7 shadow-lift sm:p-9", t.card)}
+                  style={vars}
+                >
+                  <span className="spot" />
+                  <span className={cn("pointer-events-none absolute -bottom-8 -left-2 font-latin text-[9rem] leading-none font-bold select-none", t.num)} aria-hidden="true">
+                    {String(i + 1).padStart(2, "0")}
                   </span>
-                  <span className="font-latin text-4xl font-bold text-navy-900/8">{`0${i + 1}`}</span>
+                  <div className="relative flex items-center gap-4">
+                    <span className={cn("grid size-14 shrink-0 place-items-center rounded-2xl", t.icon)}>
+                      <Icon name={item.icon} className="size-6" />
+                    </span>
+                    <h3 className="text-xl font-extrabold sm:text-2xl">{item.title}</h3>
+                  </div>
+                  <p className={cn("relative mt-4 max-w-md text-[1rem] leading-8", t.text)}>{item.text}</p>
                 </div>
-                <h3 className="mt-5 text-lg font-extrabold">{item.title}</h3>
-                <p className="mt-2 text-[0.95rem] leading-8 text-navy-900/65">{item.text}</p>
-              </div>
-            </li>
-          ))}
+              </li>
+            );
+          })}
         </ul>
       </div>
     </section>

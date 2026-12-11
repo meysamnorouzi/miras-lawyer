@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { site } from "@/content/site";
+import { absoluteUrl } from "@/lib/seo";
 import { Icon } from "./Icon";
 import { JsonLd } from "./JsonLd";
 
@@ -33,7 +33,7 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
             "@type": "ListItem",
             position: i + 1,
             name: c.label,
-            ...(c.href ? { item: site.url + c.href } : {}),
+            ...(c.href ? { item: absoluteUrl(c.href) } : {}),
           })),
         }}
       />

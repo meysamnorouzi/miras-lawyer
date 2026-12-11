@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { ArticleAside } from "@/components/article/ArticleAside";
+import { ArticleAside, MobileToc } from "@/components/article/ArticleAside";
 import { CaseStudy } from "@/components/article/CaseStudy";
 import { MediaBlock } from "@/components/article/MediaBlock";
 import { headingsOf, InlineCta, RichBody } from "@/components/article/RichBody";
-import { PageSkeleton } from "@/components/article/ServiceTemplate";
+import { PageSkeleton, ReadingProgress } from "@/components/article/ServiceTemplate";
 import { ConsultSection } from "@/components/sections/ConsultSection";
 import { FaqSection } from "@/components/sections/FaqSection";
 import { TeamSection } from "@/components/sections/TeamSection";
@@ -17,7 +17,8 @@ import { PageHero } from "@/components/ui/PageHero";
 import { site } from "@/content/site";
 import { getPost, getPosts, getPostSlugs, getRelatedMembers, getTeam } from "@/lib/data";
 import { caseStudyFor } from "@/lib/fallback";
-import { decodeParam, formatDate, toFa } from "@/lib/utils";
+import { absoluteUrl, ldId, pageMetadata } from "@/lib/seo";
+import { decodeParam, formatDate, stripHtml, toFa } from "@/lib/utils";
 
 export async function generateStaticParams() {
   const slugs = await getPostSlugs();
@@ -27,19 +28,17 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): Promise<Metadata> {
   const post = await getPost(decodeParam((await params).slug));
   if (!post) return { title: "مقاله یافت نشد" };
-  return {
+  return pageMetadata({
     title: post.title,
     description: post.excerpt,
-    alternates: { canonical: `/blog/${post.slug}` },
-    openGraph: {
-      type: "article",
-      title: post.title,
-      description: post.excerpt,
-      publishedTime: post.date,
-      authors: [post.author],
-      images: [{ url: post.cover.src, width: post.cover.width, height: post.cover.height }],
-    },
-  };
+    path: `/blog/${post.slug}`,
+    image: post.cover,
+    type: "article",
+    publishedTime: post.date,
+    modifiedTime: post.modified,
+    authors: [post.author],
+    section: post.category,
+  });
 }
 
 export default function PostPage(props: PageProps<"/blog/[slug]">) {
@@ -80,8 +79,10 @@ async function PostView({ params }: Pick<PageProps<"/blog/[slug]">, "params">) {
         </div>
       </div>
 
+      <ReadingProgress />
       <section className="container-x grid gap-12 py-14 sm:py-20 lg:grid-cols-[1fr_20rem] lg:gap-14">
-        <article className="min-w-0">
+        <article className="article-timeline min-w-0">
+          <MobileToc toc={headingsOf(post.body)} />
           <RichBody body={post.body} cta={<InlineCta topic={post.title} />} />
           {author && (
             <Link href={`/team/${author.slug}`} className="group mt-12 flex items-center gap-5 rounded-3xl bg-white p-5 shadow-soft transition hover:shadow-lift sm:p-6">
@@ -126,16 +127,31 @@ async function PostView({ params }: Pick<PageProps<"/blog/[slug]">, "params">) {
       <JsonLd
         data={{
           "@context": "https://schema.org",
-          "@type": "Article",
+          "@type": "BlogPosting",
           headline: post.title,
           description: post.excerpt,
           datePublished: post.date,
-          author: { "@type": "Person", name: post.author },
-          image: post.cover.src.startsWith("http") ? post.cover.src : `${site.url}${post.cover.src}`,
-          publisher: { "@type": "Organization", name: site.fullName, logo: { "@type": "ImageObject", url: `${site.url}/icon.svg` } },
-          mainEntityOfPage: `${site.url}/blog/${encodeURIComponent(post.slug)}`,
+          dateModified: post.modified ?? post.date,
+          inLanguage: "fa-IR",
+          articleSection: post.category,
+          wordCount: wordCount(post),
+          author: author
+            ? { "@type": "Person", name: author.name, jobTitle: author.role, url: absoluteUrl(`/team/${author.slug}`) }
+            : { "@type": "Person", name: post.author },
+          image: { "@type": "ImageObject", url: absoluteUrl(post.cover.src), width: post.cover.width, height: post.cover.height },
+          publisher: { "@id": ldId.org },
+          isPartOf: { "@id": ldId.website },
+          mainEntityOfPage: absoluteUrl(`/blog/${post.slug}`),
         }}
       />
     </>
   );
+}
+
+function wordCount(post: { body: { kind: "html"; html: string } | { kind: "blocks"; blocks: { type: string }[] } }) {
+  const text =
+    post.body.kind === "html"
+      ? stripHtml(post.body.html)
+      : JSON.stringify(post.body.blocks).replace(/"[a-z]+":/g, " ");
+  return text.split(/\s+/).filter(Boolean).length;
 }

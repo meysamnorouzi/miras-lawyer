@@ -7,9 +7,27 @@ export const images = {
   about: { src: "/images/about.webp", alt: "ترازوی عدالت و کتاب‌های حقوقی", width: 1200, height: 900 },
   contact: { src: "/images/contact.webp", alt: "نقشه موقعیت دفتر وکیل میراث", width: 1200, height: 900 },
   international: { src: "/images/international.webp", alt: "کره زمین و ارتباط موکلین خارج از کشور با ایران", width: 1000, height: 1000 },
-  family: { src: "/images/family.webp", alt: "نمودار شجره‌نامه و طبقات وراث", width: 1200, height: 800 },
+  family: { src: "/images/family.webp", alt: "شجره‌نامه وراث؛ یک وارث جاافتاده که باید در گواهی حصر وراثت دیده شود", width: 1200, height: 800 },
   documents: { src: "/images/documents.webp", alt: "وصیت‌نامه و اسناد رسمی با مهر", width: 1200, height: 800 },
   cover: { src: "/images/cover.webp", alt: "وکیل میراث", width: 1200, height: 675 },
   banner: { src: "/images/banner.webp", alt: "", width: 1920, height: 720 },
   videoPoster: { src: "/images/video-poster.webp", alt: "ویدئو معرفی دپارتمان وکیل میراث", width: 1280, height: 720 },
+} satisfies Record<string, Img>;
+
+const svc = (name: string, alt: string): Img => ({ src: `/images/svc-${name}.webp`, alt, width: 1600, height: 900 });
+
+/** One illustration per service area (scripts/lib/service-art.mjs) */
+export const serviceArt = {
+  inheritance: svc("inheritance", "نمودار سهم‌الارث همسر، فرزندان و سایر وراث از ترکه"),
+  certificate: svc("certificate", "گواهی حصر وراثت با فهرست وراث و صدور الکترونیکی"),
+  classes: svc("classes", "طبقات سه‌گانه وراث نسبی و سببی در قانون مدنی"),
+  dispute: svc("dispute", "سند دوپاره و چکش قاضی؛ دعاوی و اختلافات میان وراث"),
+  tax: svc("tax", "اظهارنامه و محاسبه مالیات بر ارث اموال متوفی"),
+  property: svc("property", "ملک ورثه‌ای، افراز سهم وراث و کلید انتقال سند"),
+  will: svc("will", "وصیت‌نامه طوماری با قلم، مرکب و مهر رسمی"),
+  guardian: svc("guardian", "سپر حمایت از سهم‌الارث محجور و صغیر توسط قیم"),
+  presumed: svc("presumed", "ساعت شنی و گذر زمان؛ حکم موت فرضی غایب مفقودالاثر"),
+  seizure: svc("seizure", "صندوق ترکه قفل‌شده با زنجیر؛ توقیف سهم‌الارث"),
+  dowry: svc("dowry", "سکه‌های طلا و انگشتر؛ مهریه زن از ترکه شوهر متوفی"),
+  forgery: svc("forgery", "بررسی امضای مجعول وصیت‌نامه زیر ذره‌بین کارشناسی"),
 } satisfies Record<string, Img>;

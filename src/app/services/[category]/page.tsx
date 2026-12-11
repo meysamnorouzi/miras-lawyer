@@ -4,6 +4,8 @@ import { Suspense } from "react";
 import { PageSkeleton, ServiceTemplate } from "@/components/article/ServiceTemplate";
 import { getCategory, services } from "@/content/services";
 import { getRelatedMembers, getServiceContent } from "@/lib/data";
+import { categoryOg } from "@/content/art";
+import { pageMetadata } from "@/lib/seo";
 import { decodeParam } from "@/lib/utils";
 
 export function generateStaticParams() {
@@ -13,12 +15,12 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/services/[category]">): Promise<Metadata> {
   const cat = getCategory(decodeParam((await params).category));
   if (!cat) return { title: "صفحه یافت نشد" };
-  return {
-    title: cat.subtitle ? `${cat.title}؛ ${cat.subtitle}` : `وکیل ${cat.title}`,
+  return pageMetadata({
+    title: cat.seoTitle,
     description: cat.summary,
-    alternates: { canonical: `/services/${cat.slug}` },
-    openGraph: { title: cat.title, description: cat.summary },
-  };
+    path: `/services/${cat.slug}`,
+    image: categoryOg(cat.slug),
+  });
 }
 
 export default function CategoryPage(props: PageProps<"/services/[category]">) {

@@ -24,6 +24,8 @@ export type ServiceChild = { title: string; slug: string };
 export type ServiceCategory = {
   slug: string;
   title: string;
+  /** <title> for search results (the site name is appended by the layout) */
+  seoTitle: string;
   subtitle?: string;
   icon: IconName;
   summary: string;
@@ -36,6 +38,7 @@ export const services: ServiceCategory[] = [
   {
     slug: "وکیل-میراث",
     title: "وکیل میراث",
+    seoTitle: "وکیل ارث و میراث؛ انواع و اقسام ارث",
     subtitle: "انواع و اقسام ارث",
     icon: "tree",
     summary:
@@ -59,6 +62,7 @@ export const services: ServiceCategory[] = [
   {
     slug: "گواهی-حصر-وراثت",
     title: "گواهی حصر وراثت",
+    seoTitle: "وکیل گواهی حصر وراثت (انحصار وراثت)",
     icon: "certificate",
     summary:
       "اخذ سریع و بی‌نقص گواهی انحصار وراثت به‌صورت الکترونیکی، بدون رفت‌وآمدهای اضافه و با کنترل کامل مدارک و تشریفات آگهی.",
@@ -67,6 +71,7 @@ export const services: ServiceCategory[] = [
   {
     slug: "طبقات-تقسیم-ارث",
     title: "طبقات تقسیم ارث",
+    seoTitle: "طبقات وراث و نحوه تقسیم ارث",
     icon: "layers",
     summary: "تشخیص طبقه و درجه وراث نسبی و سببی و محاسبه دقیق سهم وراث فرض‌بر و قرابت‌بر مطابق قانون مدنی.",
     children: c(["تقسیم ارث بین وراث نسبی", "تقسیم ارث بین وراث سببی", "وراث قرابت بر و وراث فرض بر"]),
@@ -74,6 +79,7 @@ export const services: ServiceCategory[] = [
   {
     slug: "دعاوی-بین-وراث",
     title: "دعاوی بین وراث",
+    seoTitle: "وکیل دعاوی بین وراث و تقسیم ترکه",
     icon: "gavel",
     summary:
       "از جعل وصیت‌نامه و اسناد متوفی تا تحریر و تقسیم ترکه، خلع ید و مطالبه سهم‌الارث؛ دفاع قاطع از حق شما در برابر سایر وراث.",
@@ -101,6 +107,7 @@ export const services: ServiceCategory[] = [
   {
     slug: "مالیات-بر-ارث",
     title: "انواع مالیات بر ارث",
+    seoTitle: "وکیل مالیات بر ارث؛ محاسبه و اظهارنامه",
     icon: "receipt",
     summary:
       "تنظیم اظهارنامه و محاسبه مالیات بر ارث اموال منقول و غیرمنقول، سپرده‌ها، سهام و خودرو؛ در مهلت قانونی و با کمترین هزینه.",
@@ -116,6 +123,7 @@ export const services: ServiceCategory[] = [
   {
     slug: "ملک-ورثه-ای",
     title: "ملک ورثه‌ای",
+    seoTitle: "وکیل ملک ورثه‌ای؛ فروش، افراز و مشارکت",
     icon: "building",
     summary:
       "خرید، فروش، مشارکت در ساخت و افراز ملک ورثه‌ای و تعیین سهم وراث از سرقفلی، سهام شرکت و املاک مشاعی با اشخاص ثالث.",
@@ -130,6 +138,7 @@ export const services: ServiceCategory[] = [
   {
     slug: "انواع-وصیت",
     title: "انواع و اقسام وصیت",
+    seoTitle: "وکیل وصیت‌نامه؛ انواع و اقسام وصیت",
     icon: "scroll",
     summary:
       "تنظیم و تنفیذ وصیت‌نامه تملیکی و عهدی، خودنوشت، رسمی و سری؛ به‌گونه‌ای که خواست شما بی‌دغدغه و مطابق قانون اجرا شود.",
@@ -138,6 +147,7 @@ export const services: ServiceCategory[] = [
   {
     slug: "تقسیم-اموال-محجور",
     title: "تقسیم اموال محجور پس از فوت",
+    seoTitle: "تقسیم اموال محجور پس از فوت و حکم قیمومت",
     icon: "shield",
     summary: "اخذ حکم قیمومت، فروش اموال محجور با رعایت مصلحت و حل مسائل ارث میان قیم و محجور.",
     children: c([
@@ -151,6 +161,7 @@ export const services: ServiceCategory[] = [
   {
     slug: "حکم-فوت-فرضی",
     title: "حکم فوت فرضی",
+    seoTitle: "وکیل حکم فوت فرضی (موت فرضی غایب)",
     icon: "hourglass",
     summary:
       "اخذ حکم موت فرضی غایب مفقودالاثر و تعیین سهم‌الارث او؛ با شناخت دقیق تفاوت فوت فرضی، حکمی و حقیقی.",
@@ -159,6 +170,7 @@ export const services: ServiceCategory[] = [
   {
     slug: "دعاوی-مرتبط-با-وراث",
     title: "دعاوی مرتبط با وراث",
+    seoTitle: "وکیل توقیف سهم‌الارث و دعاوی مرتبط با وراث",
     icon: "scale",
     summary:
       "توقیف و رفع توقیف سهم‌الارث، مقابله با فرار از دین و تبانی وراث و وصول مطالبات متوفی از اشخاص ثالث.",
@@ -173,6 +185,7 @@ export const services: ServiceCategory[] = [
   {
     slug: "مهریه-زن-باکره-از-شوهر-متوفی",
     title: "مهریه زن باکره از شوهر متوفی",
+    seoTitle: "مهریه زن باکره از ترکه شوهر متوفی",
     icon: "gem",
     summary:
       "بررسی میزان مهریه قابل مطالبه زن از ترکه شوهر متوفی و وصول آن به‌عنوان دین، پیش از تقسیم ارث میان وراث.",

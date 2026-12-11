@@ -19,6 +19,15 @@ import { JsonLd } from "@/components/ui/JsonLd";
 import { services } from "@/content/services";
 import { homeFaqs, site } from "@/content/site";
 import { getTeam } from "@/lib/data";
+import { absoluteUrl, ldId, pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata({
+  title: `${site.name} | ${site.tagline}`,
+  absoluteTitle: true,
+  description: site.metaDescription,
+  path: "/",
+  image: "/og.jpg",
+});
 
 export default async function HomePage() {
   const team = await getTeam();
@@ -44,19 +53,23 @@ export default async function HomePage() {
       <JsonLd
         data={{
           "@context": "https://schema.org",
-          "@type": "LegalService",
-          name: site.fullName,
-          alternateName: site.latinName,
-          description: site.description,
+          "@type": "WebPage",
+          "@id": `${site.url}/#webpage`,
           url: site.url,
-          logo: `${site.url}/icon.svg`,
-          image: `${site.url}/og.jpg`,
-          telephone: site.phone.href.replace("tel:", ""),
-          email: site.email,
-          address: { "@type": "PostalAddress", streetAddress: site.address, addressLocality: "تهران", addressCountry: "IR" },
-          areaServed: "IR",
-          knowsAbout: services.map((s) => s.title),
-          sameAs: [site.instagram, site.telegram, site.linkedin],
+          name: `${site.name} | ${site.tagline}`,
+          description: site.description,
+          inLanguage: "fa-IR",
+          isPartOf: { "@id": ldId.website },
+          about: { "@id": ldId.org },
+          primaryImageOfPage: `${site.url}/og.jpg`,
+          mainEntity: {
+            "@type": "OfferCatalog",
+            name: "خدمات وکیل میراث",
+            itemListElement: services.map((s) => ({
+              "@type": "Offer",
+              itemOffered: { "@type": "Service", name: s.title, description: s.summary, url: absoluteUrl(`/services/${s.slug}`), provider: { "@id": ldId.org } },
+            })),
+          },
         }}
       />
     </>

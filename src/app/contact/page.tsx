@@ -6,13 +6,15 @@ import { Icon } from "@/components/ui/Icon";
 import { PageHero } from "@/components/ui/PageHero";
 import { images } from "@/content/images";
 import { homeFaqs, site } from "@/content/site";
+import { pageMetadata } from "@/lib/seo";
 import { stagger } from "@/lib/utils";
 
-export const metadata: Metadata = {
-  title: "تماس با ما",
-  description: `راه‌های ارتباط با ${site.fullName}: تلفن، واتساپ، ایمیل و آدرس دفتر. رزرو جلسه مشاوره حضوری، تلفنی یا آنلاین.`,
-  alternates: { canonical: "/contact" },
-};
+export const metadata: Metadata = pageMetadata({
+  title: "تماس با وکیل ارث و رزرو مشاوره",
+  description: `راه‌های ارتباط با ${site.fullName}: تلفن، واتساپ، ایمیل و آدرس دفتر در تهران. رزرو جلسه مشاوره حضوری، تلفنی یا آنلاین.`,
+  path: "/contact",
+  image: "/og/contact.jpg",
+});
 
 const channels = [
   { icon: "phone", label: "تلفن دفتر", value: site.phone.display, href: site.phone.href, ltr: true },

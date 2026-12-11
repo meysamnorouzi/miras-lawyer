@@ -3,7 +3,7 @@ import { Icon } from "@/components/ui/Icon";
 import { site } from "@/content/site";
 import { SmartImage } from "@/components/ui/SmartImage";
 import type { Block, Body } from "@/lib/types";
-import { slugify } from "@/lib/utils";
+import { slugify, stripHtml } from "@/lib/utils";
 
 /** Renders WordPress HTML or local structured blocks with the same typography. */
 export function RichBody({ body, cta }: { body: Body; cta?: React.ReactNode }) {
@@ -70,7 +70,7 @@ function BlockView({ block }: { block: Block }) {
       );
     case "image":
       return (
-        <figure className="reveal-scale !my-10">
+        <figure className="reveal-clip img-zoom !my-10 overflow-hidden rounded-3xl">
           <SmartImage image={block.image} sizes="(max-width: 1024px) 100vw, 48rem" className="!my-0 aspect-[3/2] w-full rounded-3xl object-cover shadow-soft" />
           {block.caption && <figcaption>{block.caption}</figcaption>}
         </figure>
@@ -90,5 +90,6 @@ export function headingsOf(body: Body): { id: string; label: string }[] {
   if (body.kind === "blocks") {
     return body.blocks.flatMap((b) => (b.type === "text" && b.heading ? [{ id: slugify(b.heading), label: b.heading }] : []));
   }
-  return [];
+  // WordPress HTML: ids are added in cleanContent()
+  return [...body.html.matchAll(/<h2[^>]*\sid="([^"]+)"[^>]*>([\s\S]*?)<\/h2>/gi)].map((m) => ({ id: m[1], label: stripHtml(m[2]) }));
 }

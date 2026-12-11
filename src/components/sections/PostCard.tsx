@@ -6,7 +6,7 @@ import { formatDate, toFa } from "@/lib/utils";
 
 export function PostCard({ post, featured = false }: { post: Post; featured?: boolean }) {
   return (
-    <article className="group card card-hover flex h-full flex-col overflow-hidden">
+    <article className="group card card-hover shine flex h-full flex-col overflow-hidden">
       <Link href={`/blog/${post.slug}`} className="relative block overflow-hidden" tabIndex={-1} aria-hidden="true">
         <SmartImage
           image={post.cover}

@@ -8,7 +8,7 @@ import { DrawerAutoClose } from "./DrawerAutoClose";
 export function Header() {
   return (
     <>
-      <header className="site-header fixed inset-x-0 top-0 z-50 text-ivory">
+      <header className="site-header fixed inset-x-0 top-0 z-50 text-ivory" style={{ viewTransitionName: "site-header" }}>
         <div className="container-x relative flex h-[4.5rem] items-center justify-between gap-4 lg:h-20">
           <Logo />
 
@@ -51,7 +51,7 @@ export function Header() {
               </span>
               <span className="ltr">{site.phone.display}</span>
             </a>
-            <a href="#consult" className="btn btn-primary hidden min-h-11 px-5 text-sm sm:inline-flex">
+            <a href="#consult" data-magnetic className="btn btn-primary hidden min-h-11 px-5 text-sm sm:inline-flex">
               درخواست مشاوره
             </a>
             <a
@@ -71,6 +71,7 @@ export function Header() {
             </button>
           </div>
         </div>
+        <div className="scroll-progress" aria-hidden="true" />
       </header>
       <MobileDrawer />
     </>

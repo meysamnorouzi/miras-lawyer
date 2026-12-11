@@ -4,7 +4,7 @@
  * back to local content, so the site never breaks when the CMS is down.
  */
 import type { Faq, Img } from "./types";
-import { decodeEntities, stripHtml } from "./utils";
+import { decodeEntities, slugify, stripHtml } from "./utils";
 
 export const WP_URL = (process.env.WORDPRESS_URL ?? "").replace(/\/+$/, "");
 export const wpEnabled = WP_URL.length > 0;
@@ -108,9 +108,21 @@ export function extractFaqs(html: string): { html: string; faqs: Faq[] } {
   return { html: cleaned, faqs };
 }
 
-/** Make WP content links relative and drop empty paragraphs. */
+/**
+ * Make WP content links relative, drop empty paragraphs, give every <h2> an
+ * id (for the table of contents) and lazy-load inline media.
+ */
 export function cleanContent(html: string) {
   let out = html.replace(/<p>\s*(&nbsp;)?\s*<\/p>/g, "");
+  const used = new Set<string>();
+  out = out.replace(/<h2(\s[^>]*)?>([\s\S]*?)<\/h2>/gi, (m, attrs: string | undefined, inner: string) => {
+    if (attrs && /\sid=/.test(attrs)) return m;
+    let id = slugify(stripHtml(inner)) || "section";
+    while (used.has(id)) id += "-";
+    used.add(id);
+    return `<h2${attrs ?? ""} id="${id}">${inner}</h2>`;
+  });
+  out = out.replace(/<(img|iframe)(?![^>]*\sloading=)/gi, '<$1 loading="lazy"');
   if (wpEnabled) {
     const escaped = WP_URL.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     out = out.replace(new RegExp(`href="${escaped}(/(?!wp-content)[^"]*)"`, "g"), 'href="$1"');

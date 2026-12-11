@@ -24,6 +24,8 @@ export type Post = {
   title: string;
   excerpt: string;
   date: string;
+  /** last update (ISO); falls back to date */
+  modified?: string;
   category: string;
   cover: Img;
   author: string;

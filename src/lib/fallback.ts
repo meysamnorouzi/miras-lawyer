@@ -1,7 +1,8 @@
 import type { ServiceCategory, ServiceChild } from "@/content/services";
-import { images } from "@/content/images";
+import { artForService } from "@/content/art";
+import { serviceArt } from "@/content/images";
 import { site } from "@/content/site";
-import type { Block, CaseStudy, Faq, ServiceContent } from "./types";
+import type { Block, CaseStudy, Faq, Img, ServiceContent } from "./types";
 
 /**
  * Template content for service pages that do not (yet) exist in WordPress.
@@ -66,7 +67,7 @@ function genericFaqs(title: string): Faq[] {
   ];
 }
 
-function genericBlocks(title: string, category: ServiceCategory): Block[] {
+function genericBlocks(title: string, category: ServiceCategory, [img1, img2]: [Img, Img]): Block[] {
   return [
     {
       type: "text",
@@ -76,7 +77,7 @@ function genericBlocks(title: string, category: ServiceCategory): Block[] {
         `در این صفحه، مهم‌ترین نکات حقوقی، مدارک لازم و مراحل پیگیری ${title} را مرور می‌کنیم تا پیش از هر اقدامی، تصویر روشنی از مسیر پیش رو داشته باشید.`,
       ],
     },
-    { type: "image", image: images.family, caption: `${title}؛ شناخت دقیق وراث و حقوق هر یک.` },
+    { type: "image", image: img1, caption: `${title}؛ شناخت دقیق وراث، اموال و حقوق هر یک پیش از هر اقدام.` },
     {
       type: "text",
       heading: `مراحل پیگیری ${title}`,
@@ -88,7 +89,7 @@ function genericBlocks(title: string, category: ServiceCategory): Block[] {
         "اجرای رأی و انتقال قانونی سهم‌الارث",
       ],
     },
-    { type: "image", image: images.documents, caption: "تنظیم دقیق اسناد، از اختلاف‌های بعدی جلوگیری می‌کند." },
+    { type: "image", image: img2, caption: `مستندسازی دقیق در پرونده ${title}، از اختلاف‌های بعدی جلوگیری می‌کند.` },
     {
       type: "text",
       heading: `چرا ${title} را به ${site.name} بسپارید؟`,
@@ -115,7 +116,7 @@ const wifeInheritance: Omit<ServiceContent, "media" | "caseStudy" | "source"> = 
           "اگر متوفی بیش از یک همسر دائم داشته باشد، سهم یک‌چهارم یا یک‌هشتم به‌طور مساوی میان آنان تقسیم می‌شود.",
         ],
       },
-      { type: "image", image: images.family, caption: "سهم همسر پیش از سهم سایر طبقات وراث محاسبه می‌شود." },
+      { type: "image", image: serviceArt.classes, caption: "سهم همسر (یک‌چهارم یا یک‌هشتم) پیش از سهم سایر طبقات وراث از ترکه جدا می‌شود." },
       {
         type: "text",
         heading: "ارث زن از اموال غیرمنقول",
@@ -129,7 +130,7 @@ const wifeInheritance: Omit<ServiceContent, "media" | "caseStudy" | "source"> = 
         ],
       },
       { type: "quote", text: "مهریه زن جدا از سهم‌الارث اوست؛ ابتدا مهریه و سایر دیون از ترکه پرداخت و سپس باقی‌مانده میان وراث تقسیم می‌شود." },
-      { type: "image", image: images.documents, caption: "ارزش‌گذاری کارشناسی، پایه محاسبه سهم زوجه از املاک است." },
+      { type: "image", image: serviceArt.property, caption: "ارزش‌گذاری کارشناسی عرصه و اعیان، پایه محاسبه سهم زوجه از املاک است." },
       {
         type: "text",
         heading: "مراحل دریافت سهم‌الارث زوجه",
@@ -167,7 +168,8 @@ const wifeInheritance: Omit<ServiceContent, "media" | "caseStudy" | "source"> = 
 
 export function buildServiceContent(category: ServiceCategory, child?: ServiceChild): ServiceContent {
   const title = child?.title ?? category.title;
-  const media = { kind: "image" as const, image: child ? images.family : images.cover };
+  const art = artForService(category.slug, child?.title);
+  const media = { kind: "image" as const, image: { ...art.hero, alt: `${title}؛ ${art.hero.alt}` } };
   const caseStudy = caseStudyFor(category.slug);
 
   if (child?.slug === "ارث-زن-از-شوهر") {
@@ -180,7 +182,7 @@ export function buildServiceContent(category: ServiceCategory, child?: ServiceCh
       ? `راهنمای جامع ${title}: نکات کلیدی قانونی، مدارک لازم، مراحل پیگیری و نقش وکیل متخصص در حفظ کامل حقوق شما و خانواده‌تان.`
       : category.summary,
     media,
-    body: { kind: "blocks", blocks: genericBlocks(title, category) },
+    body: { kind: "blocks", blocks: genericBlocks(title, category, art.body) },
     faqs: genericFaqs(title),
     caseStudy,
     source: "local",

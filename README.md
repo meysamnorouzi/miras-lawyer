@@ -34,8 +34,23 @@ The service tree (11 parent services, 65 sub-pages) is defined in
 - Client JavaScript is limited to the consultation form, the video player and the drawer auto-close.
   The site's own code adds about 10 KB to the React/Next runtime.
 - One CSS file, no UI libraries, no tracking scripts. All 112 pages are prerendered.
-- SEO without plugins: metadata, canonical URLs, `sitemap.xml`, `robots.txt`, Open Graph image and
-  JSON-LD (LegalService, Service, Article, FAQPage, BreadcrumbList, Person).
+- Every service area has its own illustration (`public/images/svc-*.webp`); sub-pages and posts pick the
+  best match by topic (`src/content/art.ts`), so each page, card and article image is about its subject.
+- Article sidebars stay in view while reading (sticky TOC with active-section highlight + CTA), with a
+  reading-progress bar and a collapsible TOC on phones.
+- Page transitions use React `<ViewTransition>` (`src/app/template.tsx`); everything else is scroll-driven CSS.
+
+### SEO
+- Full metadata per page from one helper (`src/lib/seo.ts`): title, ≤160-char description, canonical,
+  Open Graph + Twitter card with a per-section share image (`public/og/*.jpg`, Persian titles).
+- `sitemap.xml` with `lastmod` and image entries, `robots.txt` (AI crawlers explicitly allowed),
+  `manifest.webmanifest`, `llms.txt` + `llms-full.txt` (https://llmstxt.org) for AI assistants.
+- JSON-LD: WebSite + LegalService (opening hours, address) site-wide, Service, BlogPosting, FAQPage,
+  BreadcrumbList, ItemList, ProfilePage.
+- Security headers and redirects in `next.config.ts`; `deploy/apache/.htaccess` for Apache/cPanel hosting
+  (HTTPS, canonical host, proxy to Node, compression, caching).
+- Optional `GOOGLE_SITE_VERIFICATION` / `BING_SITE_VERIFICATION` env vars. Set `NEXT_PUBLIC_SITE_URL`
+  in production: every absolute URL (canonical, sitemap, Open Graph) is built from it.
 
 ## Font (Yekan Bakh)
 Yekan Bakh is licensed, so it is not bundled. Put your `.woff2` files in `public/fonts/yekan-bakh/`
@@ -76,6 +91,6 @@ an hour. If WordPress is unreachable, the site keeps working on the bundled cont
 ## Scripts
 | Command | Purpose |
 | --- | --- |
-| `npm run images` | regenerate all WebP artwork (procedural SVG → WebP) |
-| `npm run media` | regenerate `og.jpg`, the Apple icon and the intro film (needs `ffmpeg`) |
+| `npm run images` | regenerate all WebP artwork (procedural SVG → WebP); `npm run images -- svc-tax` renders one |
+| `npm run media` | regenerate `og.jpg`, share cards (`public/og`), the Apple icon and the intro film (needs `ffmpeg`); `npm run media -- og` only the share cards |
 | `npm run typecheck` / `npm run lint` | checks |

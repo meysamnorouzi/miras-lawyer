@@ -184,6 +184,80 @@ async function video() {
   console.log("video/miras-intro.mp4");
 }
 
-await og();
-await video();
-await writeFile(path.join(pub, "video/.keep"), "");
+/**
+ * Per-page share cards (1200×630): the section's own illustration on the
+ * left, the shaped Persian title on the right. Used by src/lib/seo.ts.
+ */
+const cards = [
+  ["inheritance", "svc-inheritance", "وکیل ارث و میراث", "تعیین دقیق سهم‌الارث همسر، فرزندان و همه وراث"],
+  ["certificate", "svc-certificate", "گواهی حصر وراثت", "دریافت سریع و بی‌نقص انحصار وراثت، حضوری و الکترونیکی"],
+  ["classes", "svc-classes", "طبقات تقسیم ارث", "وراث نسبی و سببی، فرض‌بر و قرابت‌بر"],
+  ["dispute", "svc-dispute", "دعاوی بین وراث", "تقسیم ترکه، جعل وصیت‌نامه، خلع ید و مطالبه سهم‌الارث"],
+  ["tax", "svc-tax", "مالیات بر ارث", "اظهارنامه و محاسبه مالیات، در مهلت قانونی"],
+  ["property", "svc-property", "ملک ورثه‌ای", "خرید، فروش، افراز و مشارکت در ساخت ملک ورثه‌ای"],
+  ["will", "svc-will", "وصیت‌نامه", "تنظیم و تنفیذ وصیت تملیکی، عهدی، رسمی و خودنوشت"],
+  ["guardian", "svc-guardian", "اموال محجور پس از فوت", "حکم قیمومت و حفظ سهم‌الارث صغیر و محجور"],
+  ["presumed", "svc-presumed", "حکم فوت فرضی", "موت فرضی غایب مفقودالاثر و سهم‌الارث او"],
+  ["seizure", "svc-seizure", "دعاوی مرتبط با وراث", "توقیف و رفع توقیف سهم‌الارث، فرار از دین و تبانی"],
+  ["dowry", "svc-dowry", "مهریه از ترکه شوهر", "وصول مهریه زن به‌عنوان دین، پیش از تقسیم ارث"],
+  ["forgery", "svc-forgery", "جعل اسناد و وصیت‌نامه", "کارشناسی خط و امضا و ابطال اسناد مجعول متوفی"],
+  ["services", "svc-inheritance", "خدمات تخصصی وکیل میراث", "۱۱ حوزه تخصصی ارث، وصیت و تقسیم ترکه"],
+  ["blog", "documents", "بلاگ حقوقی ارث و وراثت", "راهنماهای کاربردی، به زبان ساده و دقیق"],
+  ["team", "department", "تیم وکلای میراث", "وکلای پایه یک و کارشناسان متخصص ارث"],
+  ["about", "about", "درباره وکیل میراث", "دپارتمانی متمرکز بر ارث، وصیت و ترکه"],
+  ["contact", "contact", "تماس با وکیل میراث", "مشاوره حضوری، تلفنی و آنلاین"],
+];
+
+async function ogCards() {
+  const W = 1200;
+  const H = 630;
+  const dir = path.join(pub, "og");
+  await mkdir(dir, { recursive: true });
+  const shade = Buffer.from(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><defs>
+      <linearGradient id="g" x1="0" y1="0" x2="1" y2="0"><stop offset="0.36" stop-color="#07142A" stop-opacity="0"/><stop offset="0.6" stop-color="#07142A" stop-opacity="0.96"/><stop offset="1" stop-color="#050E1E"/></linearGradient></defs>
+      <rect width="100%" height="100%" fill="url(#g)"/>
+      <rect x="28" y="28" width="${W - 56}" height="${H - 56}" rx="26" fill="none" stroke="#5FB3AE" stroke-opacity=".35"/>
+      </svg>`,
+  );
+  const brand = await text("وکیل میراث · دپارتمان تخصصی ارث", { size: 26, color: "#5FB3AE", bold: false, width: 540, align: "right" });
+  const logo = await sharp(Buffer.from(emblemSvg(76))).png().toBuffer();
+  const bar = await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="80" height="4"><rect width="80" height="4" rx="2" fill="#3FC1E0"/></svg>`)).png().toBuffer();
+  for (const [name, src, title, sub] of cards) {
+    // illustration shifted into the left half, title area on the right
+    const art = await sharp(path.join(pub, "images", `${src}.webp`))
+      .resize({ height: H, width: Math.round(H * 1.78), fit: "cover" })
+      .extract({ left: 250, top: 0, width: 820, height: H })
+      .toBuffer();
+    const bg = await sharp({ create: { width: W, height: H, channels: 3, background: "#07142A" } })
+      .composite([{ input: art, left: 0, top: 0 }])
+      .png()
+      .toBuffer();
+    const t = await text(title, { size: 62, width: 540, align: "right" });
+    const st = await text(sub, { size: 30, color: "#BDEFFA", bold: false, width: 540, align: "right" });
+    const tm = await sharp(t).metadata();
+    const sm = await sharp(st).metadata();
+    const right = (m) => W - 70 - m.width;
+    await sharp(bg)
+      .composite([
+        { input: shade, top: 0, left: 0 },
+        { input: logo, top: 70, left: W - 70 - 76 },
+        { input: t, top: 190, left: right(tm) },
+        { input: st, top: 210 + tm.height, left: right(sm) },
+        { input: bar, top: 250 + tm.height + sm.height, left: W - 70 - 80 },
+        { input: brand, top: 470, left: right(await sharp(brand).metadata()) },
+      ])
+      .jpeg({ quality: 80, mozjpeg: true })
+      .toFile(path.join(dir, `${name}.jpg`));
+    console.log(`og/${name}.jpg`);
+  }
+}
+
+// `npm run media -- og` only rebuilds the share cards
+const onlyOg = process.argv.includes("og");
+if (!onlyOg) await og();
+await ogCards();
+if (!onlyOg) {
+  await video();
+  await writeFile(path.join(pub, "video/.keep"), "");
+}

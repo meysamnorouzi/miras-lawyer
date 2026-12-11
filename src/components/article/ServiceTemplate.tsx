@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArticleAside } from "@/components/article/ArticleAside";
+import { ArticleAside, MobileToc } from "@/components/article/ArticleAside";
 import { CaseStudy } from "@/components/article/CaseStudy";
 import { MediaBlock } from "@/components/article/MediaBlock";
 import { headingsOf, InlineCta, RichBody } from "@/components/article/RichBody";
@@ -8,12 +8,15 @@ import { FaqSection } from "@/components/sections/FaqSection";
 import { TeamSection } from "@/components/sections/TeamSection";
 import { Testimonials } from "@/components/sections/Testimonials";
 import { Avatar } from "@/components/ui/Avatar";
+import { SmartImage } from "@/components/ui/SmartImage";
+import { artForService } from "@/content/art";
 import { Icon } from "@/components/ui/Icon";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { PageHero } from "@/components/ui/PageHero";
 import type { ServiceCategory, ServiceChild } from "@/content/services";
 import { site } from "@/content/site";
 import type { Member, ServiceContent } from "@/lib/types";
+import { absoluteUrl, ldId } from "@/lib/seo";
 import { stagger } from "@/lib/utils";
 
 /**
@@ -63,8 +66,9 @@ export function ServiceTemplate({
         </div>
       </div>
 
+      <ReadingProgress />
       <section className="container-x grid gap-12 py-14 sm:py-20 lg:grid-cols-[1fr_20rem] lg:gap-14">
-        <article className="min-w-0">
+        <article className="article-timeline min-w-0">
           {members[0] && (
             <Link href={`/team/${members[0].slug}`} className="mb-8 flex w-fit items-center gap-3 rounded-full bg-white py-1.5 ps-1.5 pe-5 text-sm shadow-soft transition hover:shadow-lift">
               <span className="size-9 overflow-hidden rounded-full">
@@ -77,6 +81,7 @@ export function ServiceTemplate({
               <Icon name="check-circle" className="size-4 text-sea-500" />
             </Link>
           )}
+          <MobileToc toc={headingsOf(content.body)} />
           <RichBody body={content.body} cta={<InlineCta topic={content.title} />} />
         </article>
         <ArticleAside toc={headingsOf(content.body)} related={related} relatedTitle={child ? "موضوعات مرتبط" : `موضوعات ${category.title}`} />
@@ -93,10 +98,14 @@ export function ServiceTemplate({
                   className="glow-border group flex items-center justify-between gap-3 rounded-2xl bg-white p-5 shadow-soft transition duration-500 hover:-translate-y-1"
                 >
                   <span className="flex items-center gap-3">
-                    <span className="grid size-10 place-items-center rounded-xl bg-sea-100 text-sea-500 transition group-hover:bg-sea-500 group-hover:text-white">
-                      <Icon name={category.icon} className="size-5" />
+                    <span className="relative size-14 shrink-0 overflow-hidden rounded-xl bg-navy-900">
+                      <SmartImage
+                        image={{ ...artForService(category.slug, c.title).hero, alt: "" }}
+                        sizes="56px"
+                        className="size-full object-cover transition duration-700 group-hover:scale-125"
+                      />
                     </span>
-                    <span className="font-bold">{c.title}</span>
+                    <span className="font-bold leading-7">{c.title}</span>
                   </span>
                   <Icon name="arrow" className="size-4 text-sea-500 transition group-hover:-translate-x-1" />
                 </Link>
@@ -123,13 +132,22 @@ export function ServiceTemplate({
           name: content.title,
           description: content.lead,
           serviceType: category.title,
-          url: `${site.url}${encodeURI(path)}`,
-          provider: { "@type": "LegalService", name: site.fullName, url: site.url },
-          areaServed: "IR",
+          category: "Inheritance law",
+          url: absoluteUrl(path),
+          image: content.media.kind === "image" ? absoluteUrl(content.media.image.src) : undefined,
+          provider: { "@id": ldId.org },
+          areaServed: { "@type": "Country", name: "Iran" },
+          availableChannel: { "@type": "ServiceChannel", serviceUrl: absoluteUrl(path), servicePhone: site.phone.href.replace("tel:", "") },
+          ...(child ? { isRelatedTo: { "@type": "Service", name: category.title, url: absoluteUrl(`/services/${category.slug}`) } } : {}),
         }}
       />
     </>
   );
+}
+
+/** Thin bar under the header that fills as the article is read (pure CSS). */
+export function ReadingProgress() {
+  return <div aria-hidden="true" className="reading-progress" />;
 }
 
 /** Fallback shown while a page streams (unknown slugs / first visit) */

@@ -26,7 +26,7 @@ export function PageHero({
     <section className={cn("on-dark noise relative isolate overflow-hidden bg-navy-950 pt-28 text-ivory sm:pt-36", overlap ? "pb-24 sm:pb-36" : "pb-16 sm:pb-24")}>
       <div className="girih-bg absolute inset-0 -z-10 opacity-[0.06]" />
       <div className="breathe absolute -top-40 -left-40 -z-10 size-[34rem] rounded-full bg-glow/20 blur-3xl" />
-      <div className="absolute -right-32 bottom-0 -z-10 size-[26rem] rounded-full bg-sea-500/25 blur-3xl" />
+      <div className="drift absolute -right-32 bottom-0 -z-10 size-[26rem] rounded-full bg-sea-500/25 blur-3xl" />
       <div className={cn("container-x grid items-center gap-10", image && "lg:grid-cols-[1.15fr_1fr]")}>
         <div>
           <div className="rise">

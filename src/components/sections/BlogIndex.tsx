@@ -44,7 +44,7 @@ export async function BlogIndex({ page }: { page: number }) {
 
           <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {(showFeatured ? rest : posts).map((p, i) => (
-              <li key={p.slug} className="reveal" style={stagger(i % 3)}>
+              <li key={p.slug} className="reveal-tilt" style={stagger(i % 3)}>
                 <PostCard post={p} />
               </li>
             ))}

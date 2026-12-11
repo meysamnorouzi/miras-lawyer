@@ -4,12 +4,14 @@ import { Stats } from "@/components/sections/Stats";
 import { TeamGrid } from "@/components/sections/TeamSection";
 import { PageHero } from "@/components/ui/PageHero";
 import { getTeam } from "@/lib/data";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "تیم وکلای میراث",
-  description: "آشنایی با وکلای پایه یک دادگستری و کارشناسان متخصص دپارتمان وکیل میراث در دعاوی ارث، وصیت و ترکه.",
-  alternates: { canonical: "/team" },
-};
+export const metadata: Metadata = pageMetadata({
+  title: "تیم وکلای متخصص ارث",
+  description: "آشنایی با وکلای پایه یک دادگستری و کارشناسان متخصص دپارتمان وکیل میراث در دعاوی ارث، وصیت، مالیات بر ارث و تقسیم ترکه.",
+  path: "/team",
+  image: "/og/team.jpg",
+});
 
 export default async function TeamPage() {
   const team = await getTeam();
