@@ -1,0 +1,125 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { ArticleAside } from "@/components/article/ArticleAside";
+import { CaseStudy } from "@/components/article/CaseStudy";
+import { MediaBlock } from "@/components/article/MediaBlock";
+import { headingsOf, RichBody } from "@/components/article/RichBody";
+import { PageSkeleton } from "@/components/article/ServiceTemplate";
+import { ConsultSection } from "@/components/sections/ConsultSection";
+import { FaqSection } from "@/components/sections/FaqSection";
+import { TeamSection } from "@/components/sections/TeamSection";
+import { Icon } from "@/components/ui/Icon";
+import { JsonLd } from "@/components/ui/JsonLd";
+import { PageHero } from "@/components/ui/PageHero";
+import { site } from "@/content/site";
+import { getPost, getPosts, getPostSlugs, getRelatedMembers } from "@/lib/data";
+import { caseStudyFor } from "@/lib/fallback";
+import { decodeParam, formatDate, toFa } from "@/lib/utils";
+
+export async function generateStaticParams() {
+  const slugs = await getPostSlugs();
+  return (slugs.length ? slugs : ["__none__"]).map((slug) => ({ slug }));
+}
+
+export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): Promise<Metadata> {
+  const post = await getPost(decodeParam((await params).slug));
+  if (!post) return { title: "مقاله یافت نشد" };
+  return {
+    title: post.title,
+    description: post.excerpt,
+    alternates: { canonical: `/blog/${post.slug}` },
+    openGraph: {
+      type: "article",
+      title: post.title,
+      description: post.excerpt,
+      publishedTime: post.date,
+      authors: [post.author],
+      images: [{ url: post.cover.src, width: post.cover.width, height: post.cover.height }],
+    },
+  };
+}
+
+export default function PostPage(props: PageProps<"/blog/[slug]">) {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <PostView params={props.params} />
+    </Suspense>
+  );
+}
+
+/** Blog template: same as a service page, minus testimonials. */
+async function PostView({ params }: Pick<PageProps<"/blog/[slug]">, "params">) {
+  const post = await getPost(decodeParam((await params).slug));
+  if (!post) notFound();
+  const [{ posts }, members] = await Promise.all([getPosts(1, 6), getRelatedMembers(post.topics)]);
+  const related = posts.filter((p) => p.slug !== post.slug).slice(0, 5);
+
+  return (
+    <>
+      <PageHero title={post.title} lead={post.excerpt} crumbs={[{ label: "بلاگ", href: "/blog" }, { label: post.title }]} eyebrow={post.category} overlap>
+        <p className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-ivory/65">
+          <span className="flex items-center gap-1.5">
+            <Icon name="users" className="size-4 text-glow" /> {post.author}
+          </span>
+          <span className="flex items-center gap-1.5">
+            <Icon name="calendar" className="size-4 text-glow" /> {formatDate(post.date)}
+          </span>
+          <span className="flex items-center gap-1.5">
+            <Icon name="clock" className="size-4 text-glow" /> {toFa(post.minutes)} دقیقه مطالعه
+          </span>
+        </p>
+      </PageHero>
+
+      <div className="container-x relative z-10 -mt-14 sm:-mt-24">
+        <div className="reveal-scale">
+          <MediaBlock media={{ kind: "image", image: post.cover }} />
+        </div>
+      </div>
+
+      <section className="container-x grid gap-12 py-14 sm:py-20 lg:grid-cols-[1fr_20rem] lg:gap-14">
+        <article className="min-w-0">
+          <RichBody body={post.body} />
+          <div className="mt-12 flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-white p-5 shadow-soft">
+            <p className="font-bold">این مقاله را با دیگران به اشتراک بگذارید</p>
+            <div className="flex gap-2">
+              {[
+                { name: "telegram", href: `https://t.me/share/url?url=${encodeURIComponent(`${site.url}/blog/${post.slug}`)}` },
+                { name: "whatsapp", href: `https://wa.me/?text=${encodeURIComponent(`${post.title} ${site.url}/blog/${post.slug}`)}` },
+                { name: "linkedin", href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(`${site.url}/blog/${post.slug}`)}` },
+              ].map((s) => (
+                <a key={s.name} href={s.href} target="_blank" rel="noopener" aria-label={`اشتراک در ${s.name}`} className="grid size-10 place-items-center rounded-full bg-ivory text-navy-800 transition hover:bg-sea-500 hover:text-white">
+                  <Icon name={s.name} className="size-4" />
+                </a>
+              ))}
+            </div>
+          </div>
+        </article>
+        <ArticleAside
+          toc={headingsOf(post.body)}
+          related={related.map((p) => ({ href: `/blog/${p.slug}`, label: p.title }))}
+          relatedTitle="مقالات مرتبط"
+        />
+      </section>
+
+      <CaseStudy data={caseStudyFor(post.topics[0] ?? "")} />
+      <TeamSection members={members} title="وکلای متخصص این موضوع" />
+      <FaqSection faqs={post.faqs} title="پرسش‌های متداول این مقاله" className="bg-white" />
+      <ConsultSection page={`/blog/${post.slug}`} />
+
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "Article",
+          headline: post.title,
+          description: post.excerpt,
+          datePublished: post.date,
+          author: { "@type": "Person", name: post.author },
+          image: post.cover.src.startsWith("http") ? post.cover.src : `${site.url}${post.cover.src}`,
+          publisher: { "@type": "Organization", name: site.fullName, logo: { "@type": "ImageObject", url: `${site.url}/icon.svg` } },
+          mainEntityOfPage: `${site.url}/blog/${encodeURIComponent(post.slug)}`,
+        }}
+      />
+    </>
+  );
+}

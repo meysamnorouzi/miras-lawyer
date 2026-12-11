@@ -1,0 +1,189 @@
+/**
+ * Builds the social share image (public/og.jpg), the Apple touch icon and a
+ * short brand intro film (public/video/miras-intro.mp4) from the generated art.
+ *
+ *   npm run media        (needs ffmpeg on PATH for the video)
+ *
+ * Persian text is shaped by sharp/Pango (correct RTL joining) and composited.
+ */
+import sharp from "sharp";
+import { execFileSync } from "node:child_process";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const pub = path.join(root, "public");
+const FONT_DIR = path.join(root, "node_modules/vazirmatn/misc/Farsi-Digits-Non-Latin/fonts/ttf");
+const FONT_BOLD = path.join(FONT_DIR, "Vazirmatn-FD-NL-ExtraBold.ttf");
+const FONT_REG = path.join(FONT_DIR, "Vazirmatn-FD-NL-Regular.ttf");
+
+/** Render shaped RTL text to a transparent PNG buffer */
+async function text(str, { size, color = "#F8F7F2", bold = true, width = 1100, align = "centre" }) {
+  const font = bold ? "Vazirmatn ExtraBold" : "Vazirmatn";
+  return sharp({
+    text: {
+      text: `<span foreground="${color}" size="${Math.round(size * 1024 * 0.75)}">${str}</span>`,
+      font,
+      fontfile: bold ? FONT_BOLD : FONT_REG,
+      rgba: true,
+      width,
+      align,
+      dpi: 72,
+      wrap: "word",
+    },
+  })
+    .png()
+    .toBuffer();
+}
+
+const emblemSvg = (size, stroke = "#F8F7F2") => `
+<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 64 64">
+  <g fill="none" stroke="${stroke}" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 58 L12 28 C12 13.1 25.6 7.6 32 4 C38.4 7.6 52 13.1 52 28 L52 58" stroke-width="2.6"/>
+    <path d="M8 58 H56" stroke-width="2.6"/>
+    <path d="M32 52 V22 M32 40 C27 38 23.5 34.5 22 29 M32 34 C37 32 40.5 28.5 42 23" stroke-width="2.4"/>
+  </g>
+  <circle cx="32" cy="19" r="3.2" fill="${stroke}"/><circle cx="21.4" cy="26.6" r="2.6" fill="${stroke}"/><circle cx="42.6" cy="20.6" r="2.6" fill="${stroke}"/>
+  <path d="M15 49 C25 39 38 34.5 52 35.5 C39 37.5 27.5 42 18.5 51 Z" fill="#3FC1E0"/>
+</svg>`;
+
+async function centered(base, layers) {
+  const meta = await sharp(base).metadata();
+  const comps = [];
+  for (const l of layers) {
+    const m = await sharp(l.input).metadata();
+    comps.push({ input: l.input, top: Math.round(l.top), left: Math.round(l.left ?? (meta.width - m.width) / 2) });
+  }
+  return sharp(base).composite(comps);
+}
+
+async function og() {
+  const W = 1200;
+  const H = 630;
+  const bg = await sharp(path.join(pub, "images/banner.webp")).resize(W, H, { fit: "cover" }).modulate({ brightness: 0.85 }).toBuffer();
+  const shade = Buffer.from(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><defs><radialGradient id="g" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#3FC1E0" stop-opacity=".22"/><stop offset="1" stop-color="#07142A" stop-opacity=".2"/></radialGradient></defs><rect width="100%" height="100%" fill="url(#g)"/><rect x="40" y="40" width="${W - 80}" height="${H - 80}" rx="28" fill="none" stroke="#5FB3AE" stroke-opacity=".35"/></svg>`,
+  );
+  const emblem = await sharp(Buffer.from(emblemSvg(130))).png().toBuffer();
+  const title = await text("وکیل میراث", { size: 92 });
+  const sub = await text("دپارتمان تخصصی ارث، وصیت و تقسیم ترکه", { size: 38, color: "#BDEFFA", bold: false });
+  const latin = await sharp({
+    text: { text: `<span foreground="#5FB3AE" letter_spacing="12000">MIRAS LAWYER DEPARTMENT</span>`, font: "Times New Roman 22", rgba: true, dpi: 72 },
+  })
+    .png()
+    .toBuffer();
+  const img = await centered(bg, [
+    { input: shade, top: 0, left: 0 },
+    { input: emblem, top: 90 },
+    { input: title, top: 235 },
+    { input: sub, top: 375 },
+    { input: latin, top: 470 },
+  ]);
+  await img.jpeg({ quality: 82, mozjpeg: true }).toFile(path.join(pub, "og.jpg"));
+  console.log("og.jpg");
+
+  // Apple touch icon (180×180)
+  const icon = Buffer.from(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180"><rect width="180" height="180" fill="#0F2747"/>${emblemSvg(124).replace("<svg", '<svg x="28" y="24"')}</svg>`,
+  );
+  await sharp(icon).png().toFile(path.join(root, "src/app/apple-icon.png"));
+  console.log("apple-icon.png");
+}
+
+async function video() {
+  try {
+    execFileSync("ffmpeg", ["-version"], { stdio: "ignore" });
+  } catch {
+    console.warn("ffmpeg not found: skipping intro video");
+    return;
+  }
+  const W = 1280;
+  const H = 720;
+  const tmp = await mkdtemp(path.join(tmpdir(), "miras-film-"));
+  const frame = async (name, src, layers, darken = 0.55) => {
+    const base = await sharp(path.join(pub, "images", src)).resize(W, H, { fit: "cover", position: "centre" }).toBuffer();
+    const shade = Buffer.from(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050E1E" stop-opacity="${darken * 0.4}"/><stop offset="1" stop-color="#050E1E" stop-opacity="${darken}"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/></svg>`,
+    );
+    const img = await centered(base, [{ input: shade, top: 0, left: 0 }, ...layers]);
+    const file = path.join(tmp, `${name}.png`);
+    await img.png().toFile(file);
+    return file;
+  };
+
+  const scenes = [
+    await frame("s1", "video-poster.webp", [], 0.1),
+    await frame("s2", "hero-tree.webp", [
+      { input: await text("فراتر از ارث؛", { size: 64 }), top: 470 },
+      { input: await text("آینده‌ای روشن‌تر برای خانواده شما", { size: 44, color: "#BDEFFA" }), top: 565 },
+    ]),
+    await frame("s3", "family.webp", [
+      { input: await text("از گواهی حصر وراثت تا تقسیم ترکه", { size: 54 }), top: 520 },
+      { input: await text("همه مراحل، زیر یک سقف", { size: 38, color: "#BDEFFA", bold: false }), top: 610 },
+    ]),
+    await frame("s4", "department.webp", [
+      { input: await text("تیمی متخصص، فقط در حوزه ارث", { size: 56 }), top: 540 },
+    ]),
+    await frame("s5", "banner.webp", [
+      { input: await sharp(Buffer.from(emblemSvg(150))).png().toBuffer(), top: 150 },
+      { input: await text("وکیل میراث", { size: 84 }), top: 320 },
+      { input: await text("میراث شما، امانت ماست", { size: 42, color: "#BDEFFA", bold: false }), top: 450 },
+    ], 0.35),
+  ];
+
+  const D = 3.2; // seconds per scene
+  const X = 0.8; // crossfade
+  const fps = 25;
+  const inputs = scenes.flatMap((s) => ["-loop", "1", "-t", String(D + X), "-i", s]);
+  // gentle Ken Burns zoom on every scene, then chained crossfades
+  const zoom = scenes
+    .map(
+      (_, i) =>
+        `[${i}:v]scale=${W * 2}:${H * 2},zoompan=z='min(zoom+0.0009,1.08)':d=${Math.ceil((D + X) * fps)}:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=${W}x${H}:fps=${fps},format=yuv420p,setsar=1[v${i}]`,
+    )
+    .join(";");
+  let chain = "";
+  let last = "v0";
+  for (let i = 1; i < scenes.length; i++) {
+    const out = `x${i}`;
+    chain += `;[${last}][v${i}]xfade=transition=${i % 2 ? "fade" : "smoothleft"}:duration=${X}:offset=${(D * i).toFixed(2)}[${out}]`;
+    last = out;
+  }
+  const total = D * scenes.length + X;
+  chain += `;[${last}]fade=t=in:st=0:d=0.8,fade=t=out:st=${(total - 1).toFixed(2)}:d=1[out]`;
+
+  await mkdir(path.join(pub, "video"), { recursive: true });
+  const outFile = path.join(pub, "video/miras-intro.mp4");
+  execFileSync(
+    "ffmpeg",
+    [
+      "-y",
+      ...inputs,
+      "-filter_complex",
+      zoom + chain,
+      "-map",
+      "[out]",
+      "-c:v",
+      "libx264",
+      "-preset",
+      "slow",
+      "-crf",
+      "27",
+      "-pix_fmt",
+      "yuv420p",
+      "-movflags",
+      "+faststart",
+      "-an",
+      outFile,
+    ],
+    { stdio: ["ignore", "ignore", "pipe"] },
+  );
+  await rm(tmp, { recursive: true, force: true });
+  console.log("video/miras-intro.mp4");
+}
+
+await og();
+await video();
+await writeFile(path.join(pub, "video/.keep"), "");
