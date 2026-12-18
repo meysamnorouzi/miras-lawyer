@@ -50,7 +50,11 @@ The service tree (11 parent services, 65 sub-pages) is defined in
 - Security headers and redirects in `next.config.ts`; `deploy/apache/.htaccess` for Apache/cPanel hosting
   (HTTPS, canonical host, proxy to Node, compression, caching).
 - Optional `GOOGLE_SITE_VERIFICATION` / `BING_SITE_VERIFICATION` env vars. Set `NEXT_PUBLIC_SITE_URL`
-  in production: every absolute URL (canonical, sitemap, Open Graph) is built from it.
+  to the real domain in production: every absolute URL (canonical, sitemap, Open Graph) is built from it.
+  On Vercel it falls back to the project's production domain automatically.
+- Link previews are cached by the apps. After changing titles or images, refresh them: Telegram → send the
+  link to @WebpageBot; Facebook/WhatsApp → developers.facebook.com/tools/debug ("Scrape Again");
+  LinkedIn → linkedin.com/post-inspector.
 
 ## Font (Yekan Bakh)
 Yekan Bakh is licensed, so it is not bundled. Put your `.woff2` files in `public/fonts/yekan-bakh/`

@@ -92,6 +92,43 @@ async function og() {
   console.log("apple-icon.png");
 }
 
+/** favicon.ico (16/32/48) and manifest icons (192/512, maskable) */
+async function icons() {
+  const square = (size, pad) => {
+    const inner = Math.round(size * (1 - pad * 2));
+    const off = Math.round((size - inner) / 2);
+    return Buffer.from(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}"><rect width="${size}" height="${size}" rx="${pad ? 0 : Math.round(size * 0.22)}" fill="#0F2747"/>${emblemSvg(inner).replace("<svg", `<svg x="${off}" y="${Math.round(off * 0.85)}"`)}</svg>`,
+    );
+  };
+  const dir = path.join(pub, "icons");
+  await mkdir(dir, { recursive: true });
+  for (const size of [192, 512]) {
+    await sharp(square(size, 0.12)).png().toFile(path.join(dir, `icon-${size}.png`));
+    await sharp(square(size, 0.2)).png().toFile(path.join(dir, `maskable-${size}.png`));
+  }
+  // ICO container holding PNG images (supported by every browser since IE Vista)
+  const pngs = await Promise.all([16, 32, 48].map((s) => sharp(square(s * 8, 0.06)).resize(s, s).png().toBuffer().then((b) => [s, b])));
+  const header = Buffer.alloc(6);
+  header.writeUInt16LE(0, 0);
+  header.writeUInt16LE(1, 2);
+  header.writeUInt16LE(pngs.length, 4);
+  let offset = 6 + 16 * pngs.length;
+  const entries = pngs.map(([s, b]) => {
+    const e = Buffer.alloc(16);
+    e.writeUInt8(s, 0);
+    e.writeUInt8(s, 1);
+    e.writeUInt16LE(1, 4);
+    e.writeUInt16LE(32, 6);
+    e.writeUInt32LE(b.length, 8);
+    e.writeUInt32LE(offset, 12);
+    offset += b.length;
+    return e;
+  });
+  await writeFile(path.join(root, "src/app/favicon.ico"), Buffer.concat([header, ...entries, ...pngs.map(([, b]) => b)]));
+  console.log("favicon.ico, icons/*");
+}
+
 async function video() {
   try {
     execFileSync("ffmpeg", ["-version"], { stdio: "ignore" });
@@ -257,6 +294,7 @@ async function ogCards() {
 const onlyOg = process.argv.includes("og");
 if (!onlyOg) await og();
 await ogCards();
+await icons();
 if (!onlyOg) {
   await video();
   await writeFile(path.join(pub, "video/.keep"), "");

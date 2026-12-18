@@ -5,6 +5,21 @@
  * replace them with the firm's real information before launch.
  */
 
+/**
+ * Public origin of the site. Social apps (Telegram, WhatsApp, X…) and search
+ * engines need absolute https URLs for og:image, canonical and the sitemap.
+ * 1. NEXT_PUBLIC_SITE_URL (set this to the real domain in production)
+ * 2. on Vercel: the project's production domain, then the deployment URL
+ * 3. local development
+ */
+function resolveSiteUrl() {
+  const explicit = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (explicit) return explicit.replace(/\/+$/, "");
+  const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
+  if (vercel) return `https://${vercel.replace(/^https?:\/\//, "").replace(/\/+$/, "")}`;
+  return "http://localhost:3000";
+}
+
 export const site = {
   name: "وکیل میراث",
   fullName: "دپارتمان حقوقی وکیل میراث",
@@ -15,7 +30,8 @@ export const site = {
   /** ≤160 characters, for search results */
   metaDescription:
     "وکیل ارث و میراث در تهران؛ مشاوره و وکالت تخصصی گواهی حصر وراثت، تقسیم ترکه، وصیت‌نامه، مالیات بر ارث و ملک ورثه‌ای، حضوری و آنلاین.",
-  url: (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, ""),
+  /** Absolute origin for canonical URLs, sitemap and share previews (see resolveSiteUrl) */
+  url: resolveSiteUrl(),
   locale: "fa_IR",
 
   phone: { display: "۰۲۱-۱۲۳۴۵۶۷۸", href: "tel:+982112345678" },

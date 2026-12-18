@@ -36,7 +36,10 @@ export function pageMetadata({
   noindex?: boolean;
   absoluteTitle?: boolean;
 }): Metadata {
-  const desc = truncate(description.replace(/\s+/g, " ").trim(), 158);
+  const clean = description.replace(/\s+/g, " ").trim();
+  // search snippet ≤160 chars; social apps (Telegram, WhatsApp, LinkedIn) show a little more
+  const desc = truncate(clean, 158);
+  const socialDesc = truncate(clean, 220);
   const img = toOgImage(image, title);
   const socialTitle = absoluteTitle ? title : `${title} | ${site.name}`;
   return {
@@ -50,22 +53,31 @@ export function pageMetadata({
       siteName: site.fullName,
       url: path,
       title: socialTitle,
-      description: desc,
+      description: socialDesc,
       images: [img],
       ...(type === "article" ? { publishedTime, modifiedTime: modifiedTime ?? publishedTime, authors, section, tags } : {}),
     },
     twitter: {
       card: "summary_large_image",
       title: socialTitle,
-      description: desc,
+      description: socialDesc,
       images: [img.url],
     },
   };
 }
 
+/**
+ * Share images must be JPEG/PNG at 1200×630: WhatsApp, Facebook and LinkedIn
+ * do not reliably show WebP. Local artwork is swapped for its generated card.
+ */
 function toOgImage(image: string | Img | undefined, title: string) {
-  if (!image) return { url: "/og.jpg", width: 1200, height: 630, alt: site.fullName, type: "image/jpeg" };
-  if (typeof image === "string") return { url: image, width: 1200, height: 630, alt: title, type: "image/jpeg" };
+  const card = (url: string, alt = title) => ({ url, width: 1200, height: 630, alt, type: "image/jpeg" });
+  if (!image) return card("/og.jpg", site.fullName);
+  if (typeof image === "string") return card(image);
+  const svc = image.src.match(/^\/images\/svc-([a-z]+)\.webp$/);
+  if (svc) return card(`/og/${svc[1]}.jpg`);
+  if (image.src.startsWith("/images/")) return card("/og/blog.jpg");
+  if (/\.webp(\?|$)/i.test(image.src)) return card("/og.jpg", site.fullName);
   return { url: image.src, width: image.width, height: image.height, alt: image.alt || title };
 }
 
